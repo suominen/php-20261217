@@ -448,9 +448,19 @@ class FreebsdPortsVersionsTest(TempDirTest):
             ("origin/2026Q4", "archivers/foo", "1.2.1", "-"),
             ("origin/2026Q4", "archivers/bar", "1.2.1", "-")])
 
+    def test_unreadable_tree_is_not_absent(self):
+        sha = self.publish_both({"archivers/foo/Makefile": makefile(distversion="1.2.1"),
+                           "archivers/bar/Makefile": makefile("bar", "2.0")})
+        self.repo.drop_blob(sha, "archivers/foo")
+        result = self.lookup(ports="archivers/bar archivers/foo")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot list archivers/foo", result.stderr)
+        self.assertNotIn("absent", result.stdout)
+
     def test_empty_lists_fail(self):
         for kwargs in ({"branches": ""}, {"branches": " "},
-                       {"ports": ""}, {"ports": " "}):
+                       {"branches": " \t "}, {"ports": ""},
+                       {"ports": " "}, {"ports": " \t "}):
             with self.subTest(**kwargs):
                 result = self.lookup(**kwargs)
                 self.assertEqual(result.returncode, 1)

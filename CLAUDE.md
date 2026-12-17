@@ -273,7 +273,9 @@ Look for those with the commands in step 2g of the prompt. Watch for:
   has a row): keep the row, frozen at its last *Current version* and
   verdict, and say in the prose that the release no longer carries that
   branch and what its users should move to. Remove a row only with the
-  user's agreement.
+  user's agreement. `make check` fails on an `absent` port until its
+  (branch, port) pair is in `ALLOW_ABSENT` in
+  `tests/test_shipped_defaults.py` (an interactive-session job).
 
 PHP 8.2 reaches end of life on 2026-12-31. FreeBSD removed `php80` and
 `php81` from `main` on the last day of theirs, so expect `php82` to go

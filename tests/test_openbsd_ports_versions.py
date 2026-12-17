@@ -311,6 +311,35 @@ class OpenbsdPortsVersionsTest(TempDirTest):
             with self.subTest(inc=inc):
                 self.assertEqual(self.php_version(port, inc)[0][2], want)
 
+    def test_early_include_of_parent_makefile_inc(self):
+        # bsd.port.arch.mk includes Makefile.inc where it stands: what
+        # the port assigns after it wins, what it assigned before loses.
+        head = "DISTNAME=\tfoo-1.0\n"
+        arch = ".include <bsd.port.arch.mk>\n"
+        for port, want in (
+                (head + arch + "REVISION=\t3\n", "1.0p3"),
+                (head + "REVISION=\t3\n" + arch, "1.0p1"),
+                (head + arch + "REVISION?=\t3\n", "1.0p1"),
+                (head + "#" + arch + "REVISION=\t3\n", "1.0p1")):
+            with self.subTest(port=port):
+                self.assertEqual(
+                    self.php_version(port, "REVISION=\t1")[0][2], want)
+
+    def test_lower_casing_reaches_nested_references(self):
+        # x11/gnustep: PKGNAME ?= ${DISTNAME:L} in Makefile.inc.
+        for text, want in (
+                ("V=\t1.31.1RC2\nDISTNAME=\tFoo-${V}\n"
+                 "PKGNAME=\t${DISTNAME:L}\n", "1.31.1rc2"),
+                ("V=\t1.0\nW=\t${V}B\nDISTNAME=\tFoo-${W:L}\n"
+                 "PKGNAME=\t${DISTNAME:L}\n", "1.0b"),
+                ("V=\tv1.0\nDISTNAME=\tFoo-${V:S/v//}\n"
+                 "PKGNAME=\t${DISTNAME:L}\n", "?"),
+                ("DISTNAME=\tFoo-${UNSET}\n"
+                 "PKGNAME=\t${DISTNAME:L}\n", "?"),
+                ("V=\t${V:L}\nPKGNAME=\tfoo-${V}\n", "?")):
+            with self.subTest(text=text):
+                self.assertEqual(self.version(text), want)
+
     def test_unreadable_parent_makefile_inc_fails(self):
         self.publish({"lang/php/8.5/Makefile": PHP_PORT,
                       "lang/php/Makefile.inc": PHP_INC})
@@ -441,9 +470,19 @@ class OpenbsdPortsVersionsTest(TempDirTest):
             ("origin/master", "archivers/foo", "-", "absent"),
             ("origin/master", "archivers/bar", "1.2.1", "-")])
 
+    def test_unreadable_tree_is_not_absent(self):
+        sha = self.publish({"archivers/foo/Makefile": GITHUB_PORT,
+                           "archivers/bar/Makefile": PY_PORT})
+        self.repo.drop_blob(sha, "archivers/foo")
+        result = self.lookup(ports="archivers/bar archivers/foo")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot list archivers/foo", result.stderr)
+        self.assertNotIn("absent", result.stdout)
+
     def test_empty_lists_fail(self):
         for kwargs in ({"branches": ""}, {"branches": " "},
-                       {"ports": ""}, {"ports": " "}):
+                       {"branches": " \t "}, {"ports": ""},
+                       {"ports": " "}, {"ports": " \t "}):
             with self.subTest(**kwargs):
                 result = self.lookup(**kwargs)
                 self.assertEqual(result.returncode, 1)

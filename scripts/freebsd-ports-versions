@@ -406,9 +406,9 @@ command -v git > /dev/null ||
 die 'git is required'
 
 # An empty list would print nothing and exit 0, like a good run.
-[ -n "${BRANCHES## }" ] ||
+[ -n "$(echo ${BRANCHES})" ] ||
 die 'No branches to read'
-[ -n "${PORTS## }" ] ||
+[ -n "$(echo ${PORTS})" ] ||
 die 'No ports to read'
 
 for v in ${BRANCHES}
