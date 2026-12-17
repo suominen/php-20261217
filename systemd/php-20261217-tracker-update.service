@@ -1,0 +1,61 @@
+[Unit]
+Description=Update PHP 2026-12-17 tracker via Claude Code
+# The shared clones under ~/src that the run reads are fetched by
+# instances of refresh-clone@.service, from ~/src/pending-auto-updates,
+# before this unit runs: nothing below lets the run write a clone.
+# One Wants= and After= pair per clone the run reads: those
+# scripts/git-clones lists for git-read, and those the helpers
+# under scripts/ read.  An instance is named for the clone's path under
+# ~/src as systemd escapes it (`/` becomes `-`, a `-` in the path
+# becomes `\x2d`; `systemd-escape proxmox/pve-kernel` prints it).
+# Wants, so a failed refresh does not stop the run, which then reads
+# the clone as it is.
+#
+# nixpkgs.
+Wants=refresh-clone@nixos-nixpkgs.service
+After=refresh-clone@nixos-nixpkgs.service
+# pkgsrc, and the ports trees the two ports-versions helpers read.
+Wants=refresh-clone@netbsd-pkgsrc.service
+After=refresh-clone@netbsd-pkgsrc.service
+Wants=refresh-clone@freebsd-ports.service
+After=refresh-clone@freebsd-ports.service
+Wants=refresh-clone@openbsd-ports.service
+After=refresh-clone@openbsd-ports.service
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/src/php-20261217/scripts/auto-update
+StandardOutput=journal
+StandardError=journal
+
+# This unit writes nothing.  The wrapper starts each stage of the run
+# (prepare, agent, commit) as a transient unit of its own with
+# systemd-run, and gives each the write access that stage needs; the
+# list is in the wrapper, with the reasons.  The agent's limits are
+# Claude Code permission rules, and one command they pass that writes
+# a file writes wherever this user can, so the wrapper's guards are
+# only enforceable with a kernel-level boundary under them: for the agent's stage that is the
+# tracker's pages and a scratch directory.  The stages' output comes
+# back through the wrapper into this unit's journal.
+#
+# What is set here is a floor for the wrapper itself: everything
+# read-only, and the credential files out of sight.  A stage sees
+# less: in place of the home directory an empty one, with the tracker
+# and what else that stage reads bound into it.  The wrapper works
+# those lists out from the real home directory, which is why this
+# unit still sees it.  The headless token is not in this unit's
+# environment; systemd reads it into the agent's stage alone.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+InaccessiblePaths=-%h/.ssh
+InaccessiblePaths=-%h/.aws
+InaccessiblePaths=-%h/.gnupg
+InaccessiblePaths=-%h/.netrc
+InaccessiblePaths=-%h/.git-credentials
+InaccessiblePaths=-%h/.cvspass
+InaccessiblePaths=-%h/.config/gh
+InaccessiblePaths=-%h/.config/claude
+InaccessiblePaths=-%h/.claude/.credentials.json

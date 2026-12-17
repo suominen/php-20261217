@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(~/src/php-20261217/scripts/git-read:*)"
+    ]
+  }
+}

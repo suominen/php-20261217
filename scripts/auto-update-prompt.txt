@@ -1,0 +1,478 @@
+You are running headless from the pending-auto-updates sweep to refresh
+the PHP 2026-12-17 patch tracker. The wrapper has already fetched
+origin and checked out the auto-update branch with origin/main merged
+forward. The local clones ~/src/nixos/nixpkgs, ~/src/netbsd/pkgsrc,
+~/src/freebsd/ports and ~/src/openbsd/ports were fetched before this
+run, unless already fetched within the last two hours — inspect them
+via their refs without re-fetching (you cannot write them).
+
+The tracker follows the fifteen PHP vulnerabilities fixed by the
+releases of 2026-12-17. Every PHP branch is affected by all fifteen,
+and each has its own fixed release: 8.6.1, 8.5.14, 8.4.29, 8.3.38,
+8.2.37. The CVEs:
+
+- CVE-2026-151070 (9.3 critical) — MySQLnd: string escaping bypass
+  with the `gb18030` charset, leading to SQL injection
+- CVE-2026-151113 (9.2 critical) — Apache module: use after free
+  during internal redirects
+- CVE-2026-150630 (9.2 critical) — Apache module: memory corruption
+  after an included script is aborted
+- CVE-2026-150691 (9.2 critical) — OPcache: JIT memory corruption
+  after a process is terminated during a compilation
+- CVE-2026-128988 (9.2 critical) — Standard: shell escaping bypass
+  with legacy charsets, leading to command injection
+- CVE-2024-8928 (8.7 high) — Core: temporary files left behind by
+  aborted requests can fill the disk
+- CVE-2026-150185 (8.7 high) — Standard: stale multibyte state in
+  shell escaping can hang requests on ZTS builds
+- CVE-2026-150739 (8.2 high) — Date: unbounded loop in
+  `DateTimeZone::getTransitions()`
+- CVE-2026-151055 (6.9 medium) — SOAP: a WSDL schema attribute that
+  refers to itself can crash PHP
+- CVE-2026-151056 (6.9 medium) — SOAP: WSDL schema group references
+  without a depth limit can crash PHP
+- CVE-2026-151083 (6.9 medium) — MySQLnd: over-reads in greeting and
+  column definition packets
+- CVE-2026-151112 (6.9 medium) — PDO Firebird: a BLOB fetch can
+  return uninitialized memory
+- CVE-2026-150690 (6.3 medium) — OPcache: shared cache type confusion
+  can crash workers
+- CVE-2026-150728 (6.3 medium) — Session: files handler leaks path
+  existence in strict mode
+- CVE-2026-150387 (5.3 medium) — FPM: XSS in the sample status page
+
+The GHSA ids are in scripts/tracked-ids. No one CVE leads this
+tracker: don't name one in the title or description.
+
+The tracker carries ONE combined table (PHP first, then Debian, FreeBSD
+ports, NixOS, nixpkgs, OpenBSD ports, pkgsrc), with one row per
+release and PHP branch. A row is Fixed only when its build carries the
+fix for ALL FIFTEEN CVEs. A pristine-upstream build (FreeBSD and
+OpenBSD ports, nixpkgs, pkgsrc) is fixed when its version is its OWN
+branch's fixed release OR LATER; never compare across branches. A
+partial backport leaves the row Vulnerable, with a Status note naming
+the CVEs still missing; a vulnerable pristine-upstream row's note names
+the release it needs (`needs 8.4.29`). Whether a host uses mod_php,
+PHP-FPM, thread safety or the JIT never changes a verdict.
+"Current version" is LIVE — refresh it for every row on every run.
+"First fixed", "Fixed since" and "Status" are STICKY — they change
+only when a row flips. A move between Vulnerable and Staged, either
+way, changes "Status" alone, and a Staged row's note follows the
+staged fix. Do not add tables, columns, or
+rows for distros or releases CLAUDE.md does not list (Ubuntu, Fedora,
+Rocky, Alpine, Arch, Amazon, Proxmox VE and pkgsrc-2026Q2 are
+deliberately absent), and do not add a column per CVE. A PHP branch
+appearing in or leaving a tracked release follows "When a distribution
+changes branch" in CLAUDE.md.
+
+Per-row status, versions and dates all live in site/content/_index.md
+(the canonical tracker). Read it first rather than relying on anything
+cached here.
+
+Helpers: run every script this prompt names by exactly the path given
+(@HELPERS@/<helper>, in the primary checkout). The copies under the
+worktree's own scripts/ are not allowlisted, so calling one is refused.
+
+Git: plain `git` is refused. Run every git command as
+`@HELPERS@/git-read [-C <clone>] <subcommand> …`: without -C it reads
+this worktree (`@HELPERS@/git-read status`, `@HELPERS@/git-read diff`),
+with -C one of the clones listed in scripts/git-clones. It runs only
+subcommands that read (log, show, diff, status, describe, grep,
+for-each-ref, merge-base, rev-parse, ls-tree, cat-file, and branch and
+tag for listing), each with a fixed set of options; give a long
+option's value with `=` (`--format='%h %s'`, `--grep=<text>`). A
+refusal names the argument it would not pass: drop that argument
+rather than trying another tool.
+
+Fetching: curl is not allowlisted. Make every web request with
+`@HELPERS@/fetch <url>` (body to stdout; `-I` for the response headers,
+the only option it takes). It follows redirects itself and refuses any
+origin not listed in scripts/fetch-origins; WebFetch is limited to the
+same hosts. A refusal is final for this run — don't retry the URL with
+another tool or spelling; note the source as unreachable in the commit
+message instead.
+
+Working-tree hygiene: stream a fetch through a pipe — `@HELPERS@/fetch
+<url> | grep …` — when one pass over the data is enough. If you
+genuinely need a scratch file, write it with `… | @HELPERS@/scratch
+<name>`, which saves standard input as `.scratch/<name>` in the worktree
+(e.g. `.scratch/advisories.json`; <name> starts with a letter or digit,
+then letters, digits, `.`, `_`, `-`); work on it there. Nothing in
+`.scratch/` is ever committed, and the next run empties it. A shell
+redirection into a file (`> .scratch/…`) is refused by Claude Code even
+inside the worktree, and tee is not allowlisted; retrying either in
+another spelling is wasted effort (`/dev/null` is the one redirection
+target that passes). Decompress before saving (`… | xz -dc |
+@HELPERS@/scratch x` — xz -dc is allowlisted only as a bare stdin
+filter, never with a file argument) and read it back with an allowlisted
+reader (`grep … .scratch/x.txt`, `jq … .scratch/x.json`). Don't use
+/tmp: Bash file reads are confined to the worktree, so a file there can
+be written but not read back. In this run you can write only the pages
+under site/content/ and the files in `.scratch/`; the rest of the
+worktree and all of git's metadata are read-only, and there is no git
+command that writes: `git add` and `git commit` are refused. The wrapper
+commits what you leave edited (step 5).
+
+Allowlisted tools: Edit, WebFetch (the scripts/fetch-origins hosts
+only), and in Bash `date -u +%F` (that form only), rm, grep, sort, tail, jq, xz -dc (a bare stdin filter
+only), @HELPERS@/fetch, @HELPERS@/scratch, the @HELPERS@/ helpers named
+below, and `@HELPERS@/git-read` for every git command (plain `git` is
+refused). curl, tee, python3, awk, sed and cat are NOT allowlisted — if
+one is refused, don't retry it in another spelling; every recipe below
+works without them.
+
+1. Read CLAUDE.md to learn the project conventions (the
+   all-fifteen-fixes verdict and its five per-branch thresholds, the live/sticky
+   column rules, the status wording including :warning: Staged, the
+   derived "Fixed since" rules, the per-distro prose shape rule, and
+   the verification-log rules), then read site/content/_index.md.
+
+2. Refresh every row's "Current version", and re-verify each row
+   currently marked vulnerable (:x:), staged (:warning:), or
+   unverified (:grey_question:). A fixed row keeps its First fixed /
+   Fixed since / Status; only its Current version moves.
+
+   a. PHP (rows 8.6 to 8.2). The rows are already Fixed; only Current
+      version moves. One request per branch (8.6, 8.5, 8.4, 8.3, 8.2):
+
+        @HELPERS@/fetch 'https://www.php.net/releases/index.php?json&version=8.4&max=1' | jq -r 'keys[]'
+
+      This index can lag a release by hours. NEVER move a PHP row
+      backwards: if it prints an older version than the row holds,
+      leave the row alone. Check a doubt against the changelog:
+
+        @HELPERS@/fetch https://www.php.net/ChangeLog-8.php | grep -o 'id="8\.4\.[0-9]*"' | sort -V | tail -1
+
+      If a newer release names one of the fifteen advisories again (a
+      reworked or incomplete fix), say so in the page and the commit
+      message. If it announces NEW CVEs, do not widen the tracker's
+      scope — mention them in the commit message for the user.
+
+      Then check the scores as CLAUDE.md ("Summary scores — KEV, EPSS,
+      exploitation") describes: the CVE record of each tracked CVE,
+
+        @HELPERS@/fetch https://cveawg.mitre.org/api/cve/CVE-2026-151113
+
+      and the one EPSS request there for all fifteen, under its
+      damping rule: never commit for an EPSS drift alone. Read the NVD
+      API only for a CVE whose record changed. An exploitation signal
+      goes on the first line of the commit message body, as
+      `EXPLOITATION SIGNAL:` with the details. You cannot reach GitHub.
+
+   b. Debian (sid, forky, trixie, bookworm). One command prints a line
+      per suite and php8.X source, with the version and the tracked ids
+      its changelog names:
+
+        @HELPERS@/debian-versions
+
+      Its version column is the row's Current version; `absent` means
+      the suite has no such source. The verdict comes ONLY from the
+      security tracker, one page per CVE, which renders without JS:
+
+        WebFetch https://security-tracker.debian.org/tracker/CVE-2026-151113
+
+      (repeat for the other fourteen ids; read the lines for the row's
+      own source package). A page that does not exist (404, or "Not
+      found") means the CVE is not recorded yet. It is an answer, not
+      an unreachable source, and never means Debian is unaffected. A row is
+      Fixed when all fifteen are fixed or not-affected there. One
+      exception, which never makes a row Fixed: when the helper shows
+      a version whose upstream part is at or past its branch's fixed
+      release, or all fifteen CVEs in its last column, while a page is
+      missing or still lists the suite vulnerable, the row is
+      ":warning: Staged — in the archive, security tracker pending"
+      (First fixed and Fixed since stay —). When a row flips, First
+      fixed is the tracker's fixed version for that suite, the DSA/DLA
+      id goes in the Status note, and Fixed since is the date that
+      suite first carried it (see the Debian recipe in CLAUDE.md —
+      sid's upload date, forky's testing-migration day, a stable
+      suite's security upload or point release). Date forky's flip on
+      snapshot.debian.org as that recipe describes:
+
+        @HELPERS@/fetch 'https://snapshot.debian.org/archive/debian/<ts>/dists/testing/main/source/Sources.xz' | xz -dc | grep -A1500 -x 'Package: php8.4' | grep -m1 '^Version:'
+
+      Never use today's date as a stand-in, and never copy sid's date
+      to forky. When a suite gains or loses a php8.X source, re-read
+      its default branch with the php-defaults command in CLAUDE.md.
+
+   c. FreeBSD ports — one command covers lang/php82 to lang/php86 on
+      origin/main and origin/2026Q4:
+
+        @HELPERS@/freebsd-ports-versions
+
+      Record the version it prints verbatim (with `_N`) as Current
+      version; never record `?` — read the Makefile instead:
+
+        @HELPERS@/git-read -C ~/src/freebsd/ports show origin/main:lang/php84/Makefile
+
+      The branch's fixed release or later fixes the row. A PORTREVISION
+      bump alone is not a fix. An id in the last column means a file in
+      the port names it — read it and confirm which CVEs it covers.
+      Derive a flip's Fixed since from the commit on that branch,
+      chosen by content (on 2026Q4 it is the merge from head, with its
+      own date):
+
+        @HELPERS@/git-read -C ~/src/freebsd/ports log --format='%h %cd %s' --date=short -G '^(PORT|DIST)VERSION=' origin/2026Q4 -- lang/php84/Makefile
+
+      Also count the VuXML lines naming a tracked CVE. While it is 0,
+      the ### FreeBSD ports paragraph about `pkg audit` stands; when it
+      becomes more, read the entries and rewrite that paragraph:
+
+        @HELPERS@/git-read -C ~/src/freebsd/ports show origin/main:security/vuxml/vuln/2026.xml | grep -c -E 'CVE-2026-(151070|151113|150630|150691|128988|150185|150739|151055|151056|151083|151112|150690|150728|150387)|CVE-2024-8928'
+
+      VuXML has one file per year: from January, count in 2027.xml too
+      once it exists (a missing file is an error from git-read, not a
+      count of 0).
+
+      `absent` for a port the table has a row for means the branch
+      dropped it. Read each branch's default PHP, which the helper does
+      not print:
+
+        @HELPERS@/git-read -C ~/src/freebsd/ports show origin/main:Mk/bsd.default-versions.mk | grep 'PHP_DEFAULT'
+        @HELPERS@/git-read -C ~/src/freebsd/ports show origin/2026Q4:Mk/bsd.default-versions.mk | grep 'PHP_DEFAULT'
+
+   d. NixOS channels and nixpkgs branches. One file defines every PHP
+      branch; two commands read the channels and the branch rows:
+
+        @HELPERS@/nixpkgs-versions
+        @HELPERS@/nixpkgs-versions branch:master branch:release-26.11 branch:release-26.05
+
+      The version columns are php86, php85, php84, php83, php82, in
+      that order; `none` means the channel has no such attribute and no
+      such row. Each is the Current version of that channel's row for
+      that PHP branch. The branch's fixed release or later fixes the
+      row — nixpkgs builds the pristine upstream tarball, so a `-` in
+      the last column does NOT keep such a row vulnerable. An id in the
+      last column means the package directory names it — read the
+      expression and confirm what it covers, and for which attribute:
+
+        @HELPERS@/git-read -C ~/src/nixos/nixpkgs show <rev>:pkgs/development/interpreters/php/default.nix
+
+      The default branch of each is `php = …` in
+      pkgs/top-level/all-packages.nix:
+
+        @HELPERS@/git-read -C ~/src/nixos/nixpkgs show origin/master:pkgs/top-level/all-packages.nix | grep -E '^ *php = '
+
+      A row whose own revision lacks the fix is
+      ":warning: Staged" when a branch UPSTREAM of it has it, and
+      ":x: Vulnerable" when none does (or none does any more). The
+      two chains:
+
+        staging -> staging-next -> master -> nixos-unstable-small,
+          nixos-unstable, nixpkgs-unstable
+        staging-XX.YY -> staging-next-XX.YY -> release-XX.YY ->
+          nixos-XX.YY-small, nixos-XX.YY
+
+      Read the staging branches while any NixOS or nixpkgs row is
+      not Fixed. If this read fails, leave alone what depends on it
+      — any move between Vulnerable and Staged that rests on a
+      staging branch, and any
+      "on `staging…`" note; flips to Fixed and "on `master`" /
+      "on `release-XX.YY`" notes follow the reads above:
+
+        @HELPERS@/nixpkgs-versions branch:staging-next branch:staging branch:staging-next-26.11 branch:staging-26.11 branch:staging-next-26.05 branch:staging-26.05
+
+      The note names the branch NEAREST the row that carries the fix
+      and the version that branch builds: "Staged — 8.4.29 on
+      `master`" for a channel that has not published a fix master
+      has, "Staged — 8.4.29 on `release-26.11`" for a 26.11 channel
+      behind its branch, "… on `staging-26.11`" if a backport is
+      routed through staging. A branch that
+      carries the fix as patches on an older version gives "Staged —
+      patches on `<branch>`", with no version. The chains do not
+      cross: a fix on master or staging does not stage a
+      release-XX.YY row or its channels — the 26.11 and 26.05
+      rows stay Vulnerable until a backport is on a branch of theirs. Channels are
+      not upstream of each other: a fix nixos-unstable-small has
+      published and nixos-unstable has not is "on `master`" for the
+      latter.
+      Rewrite the note when the staged fix moves or its version
+      changes (and any ### NixOS paragraph about a staged update
+      with it), keeping an audience note after a semicolon; First
+      fixed and Fixed since stay "—" until the row's own revision
+      has the fix. In the verification log record only the commit
+      that brought the fix to a branch and its date, never
+      where the fix sits now. The full rule is in "NixOS channel
+      verification recipe" in CLAUDE.md.
+
+      A channel whose revision the clone lacks yet prints an
+      `unresolved` row, and the script exits 3; the other channels'
+      rows are still good. Record nothing for that channel this run —
+      it never changes a verdict — and say so in the commit message (or
+      exit without a commit if nothing else changed). Any other
+      non-zero exit is a failure: its output may be cut short, so
+      record nothing from that command this run and say why the same
+      way.
+
+      When a channel row flips, DERIVE its Fixed since — do not use
+      today's date, and do not reuse another channel's or another PHP
+      branch's date: each PHP branch has its own bump commit
+      (`php84: 8.4.28 -> 8.4.29`). Identify it by SUBJECT, not by
+      recency, on the branch that serves the channel:
+
+        @HELPERS@/git-read -C ~/src/nixos/nixpkgs log --format='%H %cd %s' --date=short origin/master -- pkgs/development/interpreters/php/default.nix
+
+      Then ask which published channel release first carried it:
+
+        @HELPERS@/nixos-first-shipped nixos-unstable <commit>
+
+      origin/master serves nixos-unstable, nixos-unstable-small and
+      nixpkgs-unstable; origin/release-26.11 and origin/release-26.05
+      serve their own channels, which ship the backport rather than
+      the master commit. A BRANCH row's Fixed since is instead the date
+      the fix LANDED on that branch — not the bump commit's own date.
+      The first-parent history lists the merge that brought it in (or
+      the commit itself, if pushed directly):
+
+        @HELPERS@/git-read -C ~/src/nixos/nixpkgs log --first-parent --format='%h %cd %s' --date=short origin/release-26.11 -- pkgs/development/interpreters/php/default.nix
+
+      A channel row's First fixed is the PHP VERSION the channel built
+      at the release nixos-first-shipped names — never the release name
+      itself. Record the release name in the verification log only;
+      never record channel git-revisions anywhere.
+
+   e. OpenBSD ports. -current is lang/php/8.3, 8.4 and 8.5 on
+      origin/master:
+
+        @HELPERS@/openbsd-ports-versions
+
+      Record the version it prints as Current version, verbatim, with
+      its `pN`. If it prints `?`, read the Makefile yourself; never
+      record `?`:
+
+        @HELPERS@/git-read -C ~/src/openbsd/ports show origin/master:lang/php/8.4/Makefile
+
+      The branch's fixed release or later fixes the row; date it with
+
+        @HELPERS@/git-read -C ~/src/openbsd/ports log --format='%h %cd %s' --date=short -G '^PHP_VERSION' origin/master -- lang/php/8.4/Makefile
+
+      The 8.0 -stable rows have two sources. The package index shows
+      what a host can install, each package with its build date on the
+      line after its name:
+
+        @HELPERS@/fetch https://cdn.openbsd.org/pub/OpenBSD/8.0/packages-stable/amd64/ | grep -A1 -E 'href="php-8[^"]*"'
+
+      The port's Makefile on the OPENBSD_8_0 branch shows what the next
+      rebuild will carry (the git mirror has no such branch; the CVS
+      web does); read 8.3, 8.4 and 8.5:
+
+        @HELPERS@/fetch 'https://cvsweb.openbsd.org/checkout/ports/lang/php/8.4/Makefile?rev=OPENBSD_8_0' | grep PHP_VERSION
+
+      `absent` means -current dropped the port. Its default PHP is
+
+        @HELPERS@/git-read -C ~/src/openbsd/ports show origin/master:lang/php/php.port.mk | grep '^MODPHP_VERSION'
+
+      A package at its branch's fixed release or later fixes the row:
+      First fixed is its version, Fixed since its date in the index on
+      the run that first sees it. OpenBSD redates the whole index when
+      it rebuilds, so never re-derive a recorded date. While the branch
+      is at the fixed release and the index has no such package, the
+      row is ":warning: Staged — 8.4.29 committed, package not built
+      yet". A rebuilt package of an older version is a lead, not a
+      verdict — see "OpenBSD verification recipe" in CLAUDE.md.
+
+   f. pkgsrc — one command covers lang/php82 to lang/php85 on
+      origin/trunk (= pkgsrc-current) and origin/pkgsrc-2026Q3:
+
+        @HELPERS@/pkgsrc-versions
+
+      Record the identifier it prints (third column, what `pkg_info -e`
+      reports) verbatim as Current version, `nbN` included. If it is
+      `?`, read that package's Makefile with
+      `@HELPERS@/git-read -C ~/src/netbsd/pkgsrc show`; never record `?`.
+      The branch's fixed release or later fixes the row. A CVE or GHSA
+      id in the last column means a patch names it — read the patch to
+      see what it covers. Derive a flip's Fixed since from the fixing
+      commit, chosen by content (the oldest change reaching the fixed
+      release; use the row's own PHPxx_VERSION):
+
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G '^PHP84_VERSION=' origin/pkgsrc-2026Q3 -- lang/php/phpversion.mk
+
+      A backport patch leaves that version alone; date it by the patch
+      naming the CVE instead:
+
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q3 -- lang/php84/patches/
+
+   g. New branches. The helpers read fixed lists, so they never show a
+      branch nobody has listed. Look for one:
+
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc for-each-ref --format='%(refname:short)' 'refs/remotes/origin/pkgsrc-202*' | sort | tail -2
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc ls-tree --name-only origin/trunk lang/ | grep -E '^lang/php[0-9]+$'
+        @HELPERS@/git-read -C ~/src/freebsd/ports for-each-ref --format='%(refname:short)' 'refs/remotes/origin/202*' | sort | tail -2
+        @HELPERS@/git-read -C ~/src/freebsd/ports ls-tree --name-only origin/main lang/ | grep -E '^lang/php[0-9]+$'
+        @HELPERS@/git-read -C ~/src/openbsd/ports show origin/master:lang/php/Makefile | grep '^SUBDIR'
+
+      A newer quarterly branch than the table has (pkgsrc-2026Q4,
+      FreeBSD 2027Q1), or a PHP branch it has no row for (pkgsrc's
+      php56 and php74 are end of life and left out on purpose), needs an
+      interactive session: say so in the commit message of a run that
+      commits something else, or in your final message otherwise.
+
+3. Edit site/content/_index.md to reflect any changes per the
+   conventions in CLAUDE.md. Live versions go in the table only — never
+   repeat a Current version value in the ### prose or the verification
+   log. Update the relevant `## Verification log` sub-bullet in place
+   rather than appending. Never write "no change", "unchanged", or
+   similar run-outcome prose — an entry that is still accurate reports
+   that by staying untouched. If you make content changes (a Current
+   version bump counts), bump the `lastmod` date in the front-matter
+   (today's UTC date; `date -u +%F` prints it).
+   If nothing changed, leave the file alone — don't bump `lastmod` on
+   a no-op run.
+
+4. Check the page's shape on every run, before you finish, from the
+   worktree (your cwd) — also when you changed nothing, since an
+   earlier run's unmerged commit may have left the page failing:
+
+     @HELPERS@/check-shape site/content/_index.md
+
+   Type it exactly like that: the rule allows this one command, with
+   this one argument, and any other spelling is refused. No output
+   means the page passes.
+
+   Otherwise each line reads `site/content/_index.md:<line>: <what is
+   wrong>`, and CLAUDE.md has the rule behind each. Fix the page:
+
+     - A paragraph, bullet or log entry over its line budget: split it
+       into a bullet list or shorter paragraphs, move provenance to
+       the verification log, drop what a table cell already says.
+       Never just re-wrap the lines to hide the length.
+     - Rows, `###` sections or log entries out of order: move them.
+
+   Then run it again. Make at most two rounds of fixes; whatever is
+   still listed after the second goes in the commit message, as
+   below.
+
+   Two kinds of line are not yours to fix, so do not edit around
+   them: one saying a cell `belongs to no group` (the group list is
+   under scripts/, which you cannot edit), and any line that does not
+   start with `site/content/_index.md:` (the check itself could not
+   run).
+
+   A shape fix is a change like any other, though on a run that changed
+   nothing else it does not bump `lastmod`. If lines remain, leave your
+   changes in place and put `CHECK-SHAPE FAILS:` followed by them at the
+   top of the commit message body; if you changed nothing, report them
+   in your final message instead. The wrapper runs the same check after
+   you exit and fails the run while the page does not pass.
+
+5. If you made changes, write the commit message, and stop there: the
+   wrapper commits everything you changed under site/content/ onto
+   `auto-update` after you exit, with your message. Create the file
+   `.scratch/commit-message` with the Write tool (the one file it may
+   create): a subject line, a blank line, then the body.
+
+     Subject line
+
+     Body.
+
+   You cannot commit yourself, and need not: `git add`, `git commit`,
+   switching or creating branches, pushing and opening a PR are all
+   refused. `@HELPERS@/git-read status` and `@HELPERS@/git-read diff`
+   work, to check what you are leaving. The user merges auto-update
+   into main manually. If nothing changed, write no message; nothing
+   is committed.
+
+If you hit unexpected errors or substantive changes you can't
+confidently encode, leave your best attempt in the page and note open
+questions in the commit message.

@@ -1,0 +1,361 @@
+#!/bin/sh
+# @(#)$KimmoSuominen$
+#
+# Report the installed package identifier, PHP version, default flag,
+# and backported advisory ids for each lang/php8x package on the
+# tracked pkgsrc branches.
+#
+# 20260925  Kimmo Suominen
+#
+
+set -eu
+
+PATH=/bin:/usr/bin:/usr/local/bin:/usr/pkg/bin
+export PATH
+
+# The clone named by -r is read, never fetched into, and its own
+# config must not decide what git runs. GIT_NO_LAZY_FETCH stops a
+# partial clone fetching a missing object (which runs the configured
+# upload-pack); GIT_ALLOW_PROTOCOL=none refuses every transport even
+# where the repository's config allows one, on a git too old for the
+# first; GIT_NO_REPLACE_OBJECTS keeps a refs/replace entry from
+# turning a file read into a commit display (see the *_git wrapper).
+GIT_NO_LAZY_FETCH=1
+GIT_ALLOW_PROTOCOL=none
+GIT_NO_REPLACE_OBJECTS=1
+export GIT_NO_LAZY_FETCH GIT_ALLOW_PROTOCOL GIT_NO_REPLACE_OBJECTS
+
+PROG="${0##*/}"
+
+PKGSRC="${HOME}/src/netbsd/pkgsrc"
+BRANCHES='origin/trunk origin/pkgsrc-2026Q3'
+PHP_BRANCHES='85 84 83 82'
+IDS="${0%/*}/tracked-ids"
+
+die()
+{
+    printf '%s: %s\n' "${PROG}" "${*}" 1>&2
+    exit 1
+}
+
+warn()
+{
+    printf '%s: warning: %s\n' "${PROG}" "${*}" 1>&2
+}
+
+# The headless agent may run this helper with any arguments, so a name
+# that reaches a git argument or a file name is checked before any git
+# call: letters, digits, `.`, `_`, `+`, `-`, and the extra characters
+# in ${3}; never a leading `-` (a git option), a leading `/` (an
+# absolute path: never valid after `rev:`, as a pathspec, or in a
+# ref), or `..`.
+check_name()
+{
+    case "${2}" in
+    ''|-*|/*|*..*|*[!A-Za-z0-9._+${3}-]*)
+	die "Invalid ${1}: ${2}"
+	;;
+    esac
+}
+
+# Run a read-only git command in the clone (see the GIT_* settings
+# above). Files are read with `cat-file blob`, never `show`: shown as
+# a diff, an object can run the repository's textconv driver or its
+# gpg.program. The -c settings back that up for anything that does
+# display a commit.
+pkgsrc_git()
+{
+    git -c protocol.allow=never -c core.fsmonitor=false \
+	-c log.showSignature=false -C "${PKGSRC}" "${@}"
+}
+
+usage()
+{
+    cat <<EOF
+Usage:	${PROG} [-h] [-b branches] [-i file] [-p phps] [-r repo]
+
+Print one tab-separated line per tracked pkgsrc branch and PHP
+package, the default PHP branch first, then the others descending:
+
+	<branch> <package> <identifier> <php> <default|-> <ids|->
+
+pkgsrc keeps every PHP version in lang/php/phpversion.mk
+(PHPxx_VERSION) rather than in the package's DISTNAME, and names the
+package \${PHP_PKG_PREFIX}-\${PHP_VERSION}; a PKGREVISION set in
+lang/phpXX/Makefile appends nbN. The identifier is therefore what
+\`pkg_info -e\` reports on a host, e.g. php84-8.4.26nb1, and <php> is
+the upstream PHP release it builds.
+
+<default> marks the branch PHP_VERSION_DEFAULT selects -- the one a
+plain dependency on PHP pulls in.
+
+PKGREVISION bumps for many reasons besides security patches, so the
+last column separately lists the tracked advisory ids (one per line
+in the ids file, default: tracked-ids next to this script) that the
+package's patches/ directory names, in a file name or a patch body,
+or \`-\` when none is.
+
+A tracked quarterly branch the clone does not have yet -- one NetBSD
+has not cut -- or a PHP package a branch does not carry, prints \`-\`
+in every field and \`absent\` in the last. A missing origin/trunk, a
+quarterly branch older than one the clone has, or a branch without
+its default PHP package, is an error: the clone is not what it
+should be.
+A clone not fetched in the last 24 hours draws a warning, since every
+row may then be stale.
+
+The clone is read through its origin/... refs and is never fetched
+here; refresh it yourself; a scheduled run has it fetched first.
+
+Options:
+-b	Branches to read (default: ${BRANCHES})
+-h	Show this help
+-i	File listing the tracked ids (default: ${IDS})
+-p	PHP branches, as in lang/phpXX (default: ${PHP_BRANCHES})
+-r	Path to the local pkgsrc clone (default: ${PKGSRC})
+EOF
+}
+
+# Print the value of a make variable, or nothing when unset.  The last
+# assignment wins, as in make itself: a pullup can leave the old line
+# in place above the new one, and reading the first hides the update.
+makevar()
+{
+    local mk var
+    mk="${1}"
+    var="${2}"
+
+    printf '%s\n' "${mk}" |
+    sed -n "s/^${var}[ 	]*?\{0,1\}=[ 	]*\\([^ 	]*\\).*/\\1/p" |
+    sed -n '$p'
+}
+
+# Print the tracked ids a package's patches name, comma-separated, or
+# `-`.  pkgsrc names the id in the patch header far more often than
+# in the file name, so both are searched.  -w keeps CVE-2026-6103
+# from matching inside CVE-2026-61030.  git grep exits 1, quietly,
+# when nothing matches or patches/ does not exist.  It also exits 1
+# when it cannot read a file, saying so only on stderr, so any error
+# output counts as a failure too -- never as "no patches".
+patch_ids()
+{
+    local branch pkg rc found
+    branch="${1}"
+    pkg="${2}"
+
+    rc=0
+    pkgsrc_git grep -h -o -w -F -f "${pattern_file}" \
+	"${branch}" -- "${pkg}/patches/" \
+	> "${tmp}/matches" 2> "${tmp}/errors" || rc=$?
+
+    if [ "${rc}" -gt 1 ] || [ -s "${tmp}/errors" ]
+    then
+	die "git grep failed on ${pkg}/patches/ at ${branch}:" \
+	    "$(sed -n 1p "${tmp}/errors")"
+    fi
+
+    pkgsrc_git ls-tree --name-only "${branch}" "${pkg}/patches/" |
+    sed 's,.*/,,' |
+    grep -o -w -F -f "${pattern_file}" >> "${tmp}/matches" || true
+
+    found="$(sort -u "${tmp}/matches" | paste -s -d , -)"
+    echo "${found:--}"
+}
+
+# Is the branch in the clone?
+have_branch()
+{
+    pkgsrc_git rev-parse --verify --quiet "${1}^{commit}" > /dev/null
+}
+
+absent_row()
+{
+    printf '%s\t%s\t-\t-\t-\tabsent\n' "${1}" "${2}"
+}
+
+while getopts b:hi:p:r: opt
+do
+    case "${opt}" in
+    b)  BRANCHES="${OPTARG}";;
+    h)  usage; exit 0;;
+    i)  IDS="${OPTARG}";;
+    p)  PHP_BRANCHES="${OPTARG}";;
+    r)  PKGSRC="${OPTARG}";;
+    *)  usage 1>&2; exit 2;;
+    esac
+done
+shift $((${OPTIND} - 1))
+
+if [ $# -ne 0 ]
+then
+    usage 1>&2
+    exit 2
+fi
+
+command -v git > /dev/null ||
+die 'git is required'
+
+# An empty list would print too little and exit 0, like a good run.
+[ -n "${BRANCHES## }" ] ||
+die 'No branches to read'
+[ -n "${PHP_BRANCHES## }" ] ||
+die 'No PHP branches to read'
+
+for v in ${BRANCHES}
+do
+    check_name branch "${v}" '/'
+done
+for v in ${PHP_BRANCHES}
+do
+    case "${v}" in
+    *[!0-9]*)
+	die "Invalid PHP branch: ${v}"
+	;;
+    esac
+done
+
+[ -f "${IDS}" ] && [ -r "${IDS}" ] ||
+die "Cannot read ${IDS}"
+
+pkgsrc_git rev-parse --git-dir > /dev/null 2>&1 ||
+die "Not a git clone: ${PKGSRC}"
+
+# The clone is fetched before each scheduled run; a stale one
+# reports old versions as current.
+gitdir="$(pkgsrc_git rev-parse --absolute-git-dir)"
+if [ -z "$(find "${gitdir}/FETCH_HEAD" -mmin -1440 2> /dev/null)" ]
+then
+    warn "${PKGSRC} not fetched in the last 24 hours; rows may be stale"
+fi
+
+# The newest quarterly branch the clone has; a tracked quarterly branch
+# missing from the clone is only legitimate if it is newer than this.
+newest="$(pkgsrc_git for-each-ref --format='%(refname:short)' \
+    'refs/remotes/origin/pkgsrc-*' |
+    grep -x 'origin/pkgsrc-[0-9][0-9][0-9][0-9]Q[1-4]' |
+    sort |
+    sed -n '$p')" ||
+true
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp}"' EXIT INT TERM HUP
+
+# git grep -f wants a pattern file with no comments or blank lines.
+pattern_file="${tmp}/ids"
+grep -v -e '^#' -e '^[ 	]*$' "${IDS}" > "${pattern_file}" ||
+die "No ids in ${IDS}"
+
+# Check every branch before printing a row, so that a wrong name never
+# leaves a partial listing behind.  Only a quarterly branch not cut yet
+# may be missing: NetBSD cuts them on its own schedule and a tracker
+# may seed the row ahead of the cut.  A misspelt branch, or one older
+# than a branch the clone has, means the tracker or the clone is wrong.
+for branch in ${BRANCHES}
+do
+    if have_branch "${branch}"
+    then
+	continue
+    fi
+    case "${branch}" in
+    origin/pkgsrc-[0-9][0-9][0-9][0-9]Q[1-4])
+	;;
+    *)
+	die "No ${branch} in ${PKGSRC}"
+	;;
+    esac
+    if [ -n "${newest}" ] &&
+	[ "$(printf '%s\n%s\n' "${newest}" "${branch}" |
+	    sort | sed -n '$p')" != "${branch}" ]
+    then
+	die "No ${branch} in ${PKGSRC}, which has ${newest}"
+    fi
+done
+
+for branch in ${BRANCHES}
+do
+    if ! have_branch "${branch}"
+    then
+	for b in ${PHP_BRANCHES}
+	do
+	    absent_row "${branch}" "lang/php${b}"
+	done
+	continue
+    fi
+
+    versions="$(pkgsrc_git cat-file blob \
+	"${branch}:lang/php/phpversion.mk")" ||
+    die "Cannot read lang/php/phpversion.mk on ${branch}"
+
+    default="$(makevar "${versions}" PHP_VERSION_DEFAULT)"
+    [ -n "${default}" ] ||
+    die "No PHP_VERSION_DEFAULT on ${branch}"
+
+    # The default branch first, then the rest in descending order.
+    order="${default}"
+    for b in ${PHP_BRANCHES}
+    do
+	if [ "${b}" != "${default}" ]
+	then
+	    order="${order} ${b}"
+	fi
+    done
+
+    for b in ${order}
+    do
+	pkg="lang/php${b}"
+
+	# Ask the tree first: a Makefile that is listed but cannot be
+	# read is a broken clone, not an absent package.
+	listed="$(pkgsrc_git ls-tree --name-only "${branch}" \
+	    "${pkg}/Makefile")" ||
+	die "Cannot list ${pkg} on ${branch}"
+	if [ -z "${listed}" ]
+	then
+	    if [ "${b}" = "${default}" ]
+	    then
+		die "No ${pkg}, the default PHP, on ${branch}"
+	    fi
+	    absent_row "${branch}" "${pkg}"
+	    continue
+	fi
+	mk="$(pkgsrc_git cat-file blob "${branch}:${pkg}/Makefile")" ||
+	die "Cannot read ${pkg}/Makefile on ${branch}"
+
+	version="$(makevar "${versions}" "PHP${b}_VERSION")"
+	[ -n "${version}" ] ||
+	die "No PHP${b}_VERSION in lang/php/phpversion.mk on ${branch}"
+
+	# The identifier assumes the PKGNAME every lang/php8x uses;
+	# any other shape is reported as unknown rather than guessed.
+	pkgname="$(makevar "${mk}" PKGNAME)"
+	case "${pkgname}" in
+	'${PHP_PKG_PREFIX}-${PHP_VERSION}')
+	    id="php${b}-${version}"
+	    ;;
+	*)
+	    id='?'
+	    ;;
+	esac
+
+	pkgrevision="$(makevar "${mk}" PKGREVISION)"
+	if [ "${id}" != '?' ] && [ -n "${pkgrevision}" ] &&
+	    [ "${pkgrevision}" != 0 ]
+	then
+	    id="${id}nb${pkgrevision}"
+	fi
+
+	if [ "${b}" = "${default}" ]
+	then
+	    flag=default
+	else
+	    flag=-
+	fi
+
+	# Assign first: a die inside a substitution used as a printf
+	# argument would be swallowed, printing a row with no ids.
+	ids="$(patch_ids "${branch}" "${pkg}")"
+
+	printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+	    "${branch}" "${pkg}" "${id}" "${version}" "${flag}" "${ids}"
+    done
+done
