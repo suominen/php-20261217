@@ -155,7 +155,7 @@ selects.
 | PHP | 8.4 | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.3 | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.2 | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
-| Debian | sid (unstable) — `php8.6` (default) | `8.6.0-6` | — | — | :x: Vulnerable |
+| Debian | sid (unstable) — `php8.6` (default) | `8.6.0-6` | — | — | :warning: Staged — 8.6.1-1 accepted, not in the archive yet |
 | Debian | sid (unstable) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.4` (default) | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.6` | `8.6.0-6` | — | — | :x: Vulnerable |
@@ -257,6 +257,10 @@ default branch, so look at the `php8.X-*` packages for what a host runs.
 Debian's stable suites normally receive new PHP point releases as
 security updates, published in the suite's `-security` archive. A host
 without that archive in its APT sources will not get them.
+
+The fixed `php8.6` for sid has been accepted, but `apt` cannot install it
+until it reaches the archive. forky gets it later, once it migrates from
+sid.
 
 trixie's `php8.4` closed all 15 issues in its latest security-archive
 upload, so a trixie host with that archive enabled is covered.
@@ -521,6 +525,8 @@ fact, so that any row can be audited. Most readers never need it.
     `php-defaults`.
   - A row's verdict comes from the security tracker's entry for each CVE
     and the changelog of the version the suite ships.
+  - sid's `php8.6` Staged status is the tracker naming 8.6.1-1 as the
+    fixed version on every CVE page, ahead of the archive.
   - trixie's `php8.4` *Fixed since* is `first_seen` for the
     `debian-security` archive on snapshot.debian.org.
   - bookworm's `php8.2` Staged status is the tracker still marking the
