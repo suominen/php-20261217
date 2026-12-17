@@ -159,8 +159,8 @@ selects.
 | Debian | sid (unstable) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.4` (default) | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.6` | `8.6.0-6` | — | — | :x: Vulnerable |
-| Debian | 13 (trixie) — `php8.4` (default) | `8.4.28-1~deb13u1` | — | — | :x: Vulnerable |
-| Debian | 12 (bookworm) — `php8.2` (default) | `8.2.36-1~deb12u1` | — | — | :x: Vulnerable |
+| Debian | 13 (trixie) — `php8.4` (default) | `8.4.29-1~deb13u1` | `8.4.29-1~deb13u1` | 2026-12-17 | :white_check_mark: Fixed — DSA-6720-1 |
+| Debian | 12 (bookworm) — `php8.2` (default) | `8.2.37-1~deb12u1` | — | — | :warning: Staged — in the archive, security tracker pending |
 | FreeBSD ports | `main` — `php85` (default) | `8.5.13_1` | — | — | :x: Vulnerable — needs 8.5.14 |
 | FreeBSD ports | `main` — `php86` | `8.6.0_1` | — | — | :x: Vulnerable — needs 8.6.1 |
 | FreeBSD ports | `main` — `php84` | `8.4.28_1` | — | — | :x: Vulnerable — needs 8.4.29 |
@@ -214,9 +214,9 @@ selects.
 | OpenBSD ports | `-current` — `lang/php/8.4` (default) | `8.4.28p0` | — | — | :x: Vulnerable — needs 8.4.29 |
 | OpenBSD ports | `-current` — `lang/php/8.5` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
 | OpenBSD ports | `-current` — `lang/php/8.3` | `8.3.37p0` | — | — | :x: Vulnerable — needs 8.3.38 |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.4` (default) | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.5` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.3` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.4` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 committed, package not built yet |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.5` | `8.5.13` | — | — | :warning: Staged — 8.5.14 committed, package not built yet |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.3` | `8.3.37` | — | — | :warning: Staged — 8.3.38 committed, package not built yet |
 | pkgsrc | `pkgsrc-current` — `php84` (default) | `php84-8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
 | pkgsrc | `pkgsrc-current` — `php85` | `php85-8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
 | pkgsrc | `pkgsrc-current` — `php83` | `php83-8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
@@ -257,6 +257,13 @@ default branch, so look at the `php8.X-*` packages for what a host runs.
 Debian's stable suites normally receive new PHP point releases as
 security updates, published in the suite's `-security` archive. A host
 without that archive in its APT sources will not get them.
+
+trixie's `php8.4` closed all 15 issues in its latest security-archive
+upload, so a trixie host with that archive enabled is covered.
+
+bookworm's `php8.2` security archive already carries a newer build, but
+the security tracker has not yet confirmed it closes every issue —
+don't treat a bookworm host as fixed until it does.
 
 ### FreeBSD ports
 
@@ -316,6 +323,10 @@ The `pN` at the end of a version counts OpenBSD's own rebuilds and
 changes. It does not by itself mean a security fix. The Apache module and
 the CGI program are subpackages, `php-apache` and `php-cgi`, updated
 together with the main package.
+
+8.0 `-stable`'s port tree already carries the fix for all three
+branches, but the published package set has not rebuilt from it yet —
+`pkg_add -u` will not pick up a fixed PHP until it does.
 
 ### pkgsrc
 
@@ -510,6 +521,10 @@ fact, so that any row can be audited. Most readers never need it.
     `php-defaults`.
   - A row's verdict comes from the security tracker's entry for each CVE
     and the changelog of the version the suite ships.
+  - trixie's `php8.4` *Fixed since* is `first_seen` for the
+    `debian-security` archive on snapshot.debian.org.
+  - bookworm's `php8.2` Staged status is the tracker still marking the
+    suite vulnerable on every CVE page despite the archive's version.
 - **FreeBSD ports** (via `scripts/freebsd-ports-versions`, reading the
   ports tree):
   - Versions are the ones `pkg` prints, with `PORTREVISION` as `_N`.
@@ -526,6 +541,8 @@ fact, so that any row can be audited. Most readers never need it.
   - 8.0 `-stable` is the `OPENBSD_8_0` branch of each port's Makefile.
   - The `packages-stable` index shows when a build reaches the mirrors.
   - `lang/php/8.6` exists in the tree but is not built.
+  - The `OPENBSD_8_0` branch's Makefiles already carry each branch's
+    fixed `PHP_VERSION`, ahead of the published packages.
 - **pkgsrc** (via `scripts/pkgsrc-versions`, reading the repository):
   - Versions and the default branch come from `lang/php/phpversion.mk`,
     and `nbN` from each package's `PKGREVISION`.
