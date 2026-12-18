@@ -307,7 +307,8 @@ pkgsrc. Within a group, the releases:
 - **NixOS:** channels paired with their `-small` gate, newest release
   first: the unstable pair, the 26.11 pair, the 26.05 pair.
 - **nixpkgs:** `master` branch, `release-26.11` branch,
-  `release-26.05` branch, then `nixpkgs-unstable`.
+  `release-26.05` branch, then `nixpkgs-26.11` and
+  `nixpkgs-unstable`.
 - **OpenBSD ports:** `-current`, then 8.0 `-stable`.
 - **pkgsrc:** `pkgsrc-current`, then the quarterly branches descending.
 
@@ -584,7 +585,7 @@ and OpenBSD ports trees, which the user added at seed (2026-12-17).
 | Debian sid, forky, 13 (trixie), 12 (bookworm) × the `php8.X` each carries | Debian security tracker (one page per CVE); versions from `scripts/debian-versions` |
 | FreeBSD ports `main`, `2026Q4` × `php82` to `php86` | `scripts/freebsd-ports-versions` |
 | NixOS `nixos-unstable`, `nixos-26.11`, `nixos-26.05`, and their `-small` channels | `scripts/nixpkgs-versions` at each channel's revision |
-| nixpkgs `master`, `release-26.11`, `release-26.05` branches, `nixpkgs-unstable` | `scripts/nixpkgs-versions` |
+| nixpkgs `master`, `release-26.11`, `release-26.05` branches, `nixpkgs-26.11`, `nixpkgs-unstable` | `scripts/nixpkgs-versions` |
 | OpenBSD ports `-current`, 8.0 `-stable` × 8.3 to 8.5 | `scripts/openbsd-ports-versions`; the package mirror and the CVS web for `-stable` |
 | pkgsrc `pkgsrc-current`, `pkgsrc-2026Q3` × `php82` to `php85` | `scripts/pkgsrc-versions` |
 
@@ -708,10 +709,14 @@ for interactive use refresh it yourself with
 `git -C ~/src/nixos/nixpkgs fetch --quiet origin` first.
 
 Track the two rolling channels, the channels of both current releases
-(26.11 and 26.05), and `nixpkgs-unstable`; the `-small` variants have
-a lighter Hydra gate and usually lead their siblings by hours to days.
-Which release channels are tracked changes only in an interactive
-session.
+(26.11 and 26.05), and the two channels for non-NixOS users:
+`nixpkgs-unstable` and `nixpkgs-26.11`. Each release has one such
+channel: it was named `nixpkgs-XX.YY-darwin` up to 26.05 and is plain
+`nixpkgs-XX.YY` from 26.11 on, so neither `nixpkgs-26.05` nor
+`nixpkgs-26.11-darwin` exists. `nixpkgs-26.05-darwin` is not tracked.
+The `-small` variants have a lighter Hydra gate and usually lead their
+siblings by hours to days. Which release channels are tracked changes
+only in an interactive session.
 
 nixpkgs builds every PHP branch from one file,
 `pkgs/development/interpreters/php/default.nix`, one `phpXY` attribute each,
@@ -781,7 +786,7 @@ chains:
 - `staging` → `staging-next` → `master` → `nixos-unstable-small`,
   `nixos-unstable`, `nixpkgs-unstable`
 - `staging-XX.YY` → `staging-next-XX.YY` → `release-XX.YY` →
-  `nixos-XX.YY-small`, `nixos-XX.YY`
+  `nixos-XX.YY-small`, `nixos-XX.YY`, `nixpkgs-XX.YY` (26.11 only)
 
 For each row:
 
@@ -840,9 +845,10 @@ is the Status note's to say, not the log's:
 ```
 
 The nixpkgs group keeps the order given under *Row order inside the
-table*: the branches, then `nixpkgs-unstable`, which republishes
-`master`. No channel can be fixed before the branch it derives from,
-which is a visible check on the dates.
+table*: the branches, then `nixpkgs-26.11` and `nixpkgs-unstable`,
+which republish `release-26.11` and `master`. No channel can be fixed
+before the branch it derives from, which is a visible check on the
+dates.
 
 A branch row's *Fixed since* is the date the fix landed on that branch
 (the rule and its rationale are in

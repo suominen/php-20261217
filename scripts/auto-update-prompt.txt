@@ -261,7 +261,7 @@ works without them.
         staging -> staging-next -> master -> nixos-unstable-small,
           nixos-unstable, nixpkgs-unstable
         staging-XX.YY -> staging-next-XX.YY -> release-XX.YY ->
-          nixos-XX.YY-small, nixos-XX.YY
+          nixos-XX.YY-small, nixos-XX.YY, nixpkgs-XX.YY (26.11 only)
 
       Read the staging branches while any NixOS or nixpkgs row is
       not Fixed. If this read fails, leave alone what depends on it

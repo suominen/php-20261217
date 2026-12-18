@@ -207,6 +207,10 @@ selects.
 | nixpkgs | `release-26.05` branch — `php85` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `release-26.05` branch — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `release-26.05` branch — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-26.11` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-26.11` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-26.11` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-26.11` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `nixpkgs-unstable` — `php85` (default) | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `master` |
 | nixpkgs | `nixpkgs-unstable` — `php86` | `8.6.0` | — | — | :warning: Staged — 8.6.1 on `master` |
 | nixpkgs | `nixpkgs-unstable` — `php84` | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `master` |
@@ -303,6 +307,10 @@ The two common ways to serve PHP differ in exposure:
   a pool sets `phpPackage`.
 - `services.httpd.enablePHP` uses a thread-safe Apache module. Both
   `mod_php` bugs and CVE-2026-150185 can apply to it.
+
+`nixpkgs-unstable` and `nixpkgs-26.11` are the channels for Nix users
+outside NixOS — on macOS or another Linux distribution; `nixpkgs-26.11`
+publishes `release-26.11`, on its own schedule.
 
 #### Flake users
 
@@ -555,6 +563,9 @@ fact, so that any row can be audited. Most readers never need it.
     `scripts/nixos-first-shipped` at release `nixos-27.05pre1144218.cedfe51f8955`.
   - `nixos-26.11`'s come from release `nixos-26.11.2936.d33083e70a19`;
     `nixos-26.11-small`'s from `nixos-26.11.2916.244f9b0dc61a`.
+  - `nixpkgs-26.11`'s come from release
+    `nixpkgs-26.11pre1132467.ed6469a1edf6`, found against
+    `244f9b0dc61a`.
 - **OpenBSD ports** (via `scripts/openbsd-ports-versions` for
   `-current`, and CVSweb and the package mirror for 8.0 `-stable`):
   - 8.0 `-stable` is the `OPENBSD_8_0` branch of each port's Makefile.
