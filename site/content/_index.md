@@ -20,7 +20,7 @@ cover:
 | Types | Memory corruption in the Apache module and the JIT, SQL injection, shell command injection, disk exhaustion, denial of service, information leaks, cross-site scripting |
 | Affected | Every PHP release before the five above; PHP 8.1 and older are end of life and get no fix from PHP |
 | Who is exposed | Depends on the bug: most need a particular server setup, setting, or coding pattern — see [What each bug needs](#what-each-bug-needs) |
-| KEV / EPSS | Not listed in KEV; no EPSS score published |
+| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-128988 at 1.16% (69th percentile, scored 2026-12-18) |
 | Public exploit | None named by PHP. Its advisories say command execution was demonstrated in testing for CVE-2026-151113 (with known memory addresses) and CVE-2026-150630 (in a controlled application) |
 {.summary}
 
@@ -191,10 +191,10 @@ selects.
 | NixOS | `nixos-26.05` — `php85` | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `release-26.05` |
 | NixOS | `nixos-26.05` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `release-26.05` |
 | NixOS | `nixos-26.05` — `php82` | `8.2.36` | — | — | :warning: Staged — 8.2.37 on `release-26.05` |
-| NixOS | `nixos-26.05-small` — `php84` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `release-26.05` |
-| NixOS | `nixos-26.05-small` — `php85` | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `release-26.05` |
-| NixOS | `nixos-26.05-small` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `release-26.05` |
-| NixOS | `nixos-26.05-small` — `php82` | `8.2.36` | — | — | :warning: Staged — 8.2.37 on `release-26.05` |
+| NixOS | `nixos-26.05-small` — `php84` (default) | `8.4.29` | `8.4.29` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05-small` — `php85` | `8.5.14` | `8.5.14` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05-small` — `php83` | `8.3.38` | `8.3.38` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05-small` — `php82` | `8.2.37` | `8.2.37` | 2026-12-18 | :white_check_mark: Fixed |
 | nixpkgs | `master` branch — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `master` branch — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `master` branch — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
@@ -289,8 +289,10 @@ The Apache module (`mod_php85`) and the extensions (`php85-soap`,
 `php85-session`, and others) are packages of their own, and several hold
 affected code. Upgrade every package of a PHP branch together.
 
-`pkg audit` reports these vulnerabilities only once FreeBSD's VuXML
-database describes them. A clean result does not show that PHP is fixed.
+FreeBSD's VuXML database now lists all 15 vulnerabilities, covering
+`php82` before 8.2.37 up through `php86` before 8.6.1, along with the
+matching `mod_php8X` Apache modules. `pkg audit` on a host with an
+unpatched port reports them.
 
 ### NixOS
 
@@ -545,6 +547,8 @@ fact, so that any row can be audited. Most readers never need it.
   - The default branch is `PHP_DEFAULT` in `Mk/bsd.default-versions.mk`.
   - *Fixed since* on `main` is each branch's version-bump commit date;
     on `2026Q4` it is the MFH (merge from head) commit's own date.
+  - The VuXML entry for all 15 (`vid 94a94cc4-fad1-11f1-abde-8447094a420f`)
+    was added 2026-12-18, discovery dated 2026-12-17.
 - **NixOS and nixpkgs** (via `scripts/nixpkgs-versions`, at the revision
   each channel publishes, and on `master`, `release-26.11`, and
   `release-26.05`):
@@ -566,6 +570,8 @@ fact, so that any row can be audited. Most readers never need it.
   - `nixpkgs-26.11`'s come from release
     `nixpkgs-26.11pre1132467.ed6469a1edf6`, found against
     `244f9b0dc61a`.
+  - `nixos-26.05-small`'s come from release
+    `nixos-26.05.16096.c667bdf31309`, found against `3a1518b83f36`.
 - **OpenBSD ports** (via `scripts/openbsd-ports-versions` for
   `-current`, and CVSweb and the package mirror for 8.0 `-stable`):
   - 8.0 `-stable` is the `OPENBSD_8_0` branch of each port's Makefile.
