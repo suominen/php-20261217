@@ -189,7 +189,7 @@ works without them.
       suite's security upload or point release). Date forky's flip on
       snapshot.debian.org as that recipe describes:
 
-        @HELPERS@/fetch 'https://snapshot.debian.org/archive/debian/<ts>/dists/testing/main/source/Sources.xz' | xz -dc | grep -A1500 -x 'Package: php8.4' | grep -m1 '^Version:'
+        @HELPERS@/fetch 'https://snapshot.debian.org/archive/debian/<ts>/dists/testing/main/source/Sources.xz' | xz -dc | grep -E '^(Package|Version):' | grep -A1 -x 'Package: php8.4' | grep '^Version:'
 
       Never use today's date as a stand-in, and never copy sid's date
       to forky. When a suite gains or loses a php8.X source, re-read

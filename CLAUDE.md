@@ -661,8 +661,8 @@ for the release channels.
 ```
 
 Output is tab-separated: channel, release name, date. Channel names map
-to the bucket as `nixos-<x>` → `nixos/<x>/` and `nixpkgs-unstable` →
-`nixpkgs/`.
+to the bucket as `nixos-<x>` → `nixos/<x>/`, `nixpkgs-unstable` →
+`nixpkgs/` and `nixpkgs-<x>` → `nixpkgs/<x>/`.
 
 **Invoke it by that absolute primary-checkout path, never as
 `./scripts/…`.** A routine run executes inside the auto-update worktree,
@@ -1134,13 +1134,19 @@ narrows it down, but the entry can be dated a day late:
 ```
 
 Confirm the day on snapshot.debian.org, which keeps every past state of
-testing. Read testing's version at a UTC timestamp `<ts>` (e.g.
-`20261005T120000Z`), and bisect until the change falls within one UTC
-day:
+testing. List the versions testing's source index holds at a UTC
+timestamp `<ts>` (e.g. `20261005T120000Z`), and bisect until the fixed
+version's first appearance falls within one UTC day:
 
 ```
-~/src/php-20261217/scripts/fetch 'https://snapshot.debian.org/archive/debian/<ts>/dists/testing/main/source/Sources.xz' | xz -dc | grep -A1500 -x 'Package: php8.4' | grep -m1 '^Version:'
+~/src/php-20261217/scripts/fetch 'https://snapshot.debian.org/archive/debian/<ts>/dists/testing/main/source/Sources.xz' | xz -dc | grep -E '^(Package|Version):' | grep -A1 -x 'Package: php8.4' | grep '^Version:'
 ```
+
+The index can hold several versions of one source package at once,
+older ones first: besides the suite's own it keeps sources that other
+packages in testing were built with, a stable release's among them.
+Testing has migrated once the fixed version is in the list; the first
+line alone says nothing.
 
 If snapshot does not show the migration yet, record the date the run
 first saw forky at the fixed version and say so in the verification
