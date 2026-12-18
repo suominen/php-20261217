@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-17
+lastmod: 2026-12-18
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -155,72 +155,72 @@ selects.
 | PHP | 8.4 | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.3 | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.2 | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
-| Debian | sid (unstable) — `php8.6` (default) | `8.6.0-6` | — | — | :warning: Staged — 8.6.1-1 accepted, not in the archive yet |
+| Debian | sid (unstable) — `php8.6` (default) | `8.6.1-1` | `8.6.1-1` | 2026-12-17 | :white_check_mark: Fixed |
 | Debian | sid (unstable) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.4` (default) | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.6` | `8.6.0-6` | — | — | :x: Vulnerable |
 | Debian | 13 (trixie) — `php8.4` (default) | `8.4.29-1~deb13u1` | `8.4.29-1~deb13u1` | 2026-12-17 | :white_check_mark: Fixed — DSA-6720-1 |
-| Debian | 12 (bookworm) — `php8.2` (default) | `8.2.37-1~deb12u1` | — | — | :warning: Staged — in the archive, security tracker pending |
-| FreeBSD ports | `main` — `php85` (default) | `8.5.13_1` | — | — | :x: Vulnerable — needs 8.5.14 |
-| FreeBSD ports | `main` — `php86` | `8.6.0_1` | — | — | :x: Vulnerable — needs 8.6.1 |
-| FreeBSD ports | `main` — `php84` | `8.4.28_1` | — | — | :x: Vulnerable — needs 8.4.29 |
-| FreeBSD ports | `main` — `php83` | `8.3.37_1` | — | — | :x: Vulnerable — needs 8.3.38 |
-| FreeBSD ports | `main` — `php82` | `8.2.36_1` | — | — | :x: Vulnerable — needs 8.2.37 |
-| FreeBSD ports | `2026Q4` — `php85` (default) | `8.5.13_1` | — | — | :x: Vulnerable — needs 8.5.14 |
+| Debian | 12 (bookworm) — `php8.2` (default) | `8.2.37-1~deb12u1` | `8.2.37-1~deb12u1` | 2026-12-17 | :white_check_mark: Fixed — DLA-4993-1 |
+| FreeBSD ports | `main` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `2026Q4` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `2026Q4` — `php86` | `8.6.0.r3_1` | — | — | :x: Vulnerable — needs 8.6.1 |
-| FreeBSD ports | `2026Q4` — `php84` | `8.4.28_1` | — | — | :x: Vulnerable — needs 8.4.29 |
-| FreeBSD ports | `2026Q4` — `php83` | `8.3.37_1` | — | — | :x: Vulnerable — needs 8.3.38 |
-| FreeBSD ports | `2026Q4` — `php82` | `8.2.36_1` | — | — | :x: Vulnerable — needs 8.2.37 |
-| NixOS | `nixos-unstable` — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-unstable` — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| NixOS | `nixos-unstable` — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-unstable` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-unstable-small` — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-unstable-small` — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| NixOS | `nixos-unstable-small` — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-unstable-small` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-26.11` — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-26.11` — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| NixOS | `nixos-26.11` — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-26.11` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-26.11-small` — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-26.11-small` — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| NixOS | `nixos-26.11-small` — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-26.11-small` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-26.05` — `php84` (default) | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-26.05` — `php85` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-26.05` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-26.05` — `php82` | `8.2.36` | — | — | :x: Vulnerable — needs 8.2.37 |
-| NixOS | `nixos-26.05-small` — `php84` (default) | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| NixOS | `nixos-26.05-small` — `php85` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| NixOS | `nixos-26.05-small` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| NixOS | `nixos-26.05-small` — `php82` | `8.2.36` | — | — | :x: Vulnerable — needs 8.2.37 |
-| nixpkgs | `master` branch — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| nixpkgs | `master` branch — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| nixpkgs | `master` branch — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| nixpkgs | `master` branch — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| nixpkgs | `release-26.11` branch — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| nixpkgs | `release-26.11` branch — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| nixpkgs | `release-26.11` branch — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| nixpkgs | `release-26.11` branch — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| nixpkgs | `release-26.05` branch — `php84` (default) | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| nixpkgs | `release-26.05` branch — `php85` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| nixpkgs | `release-26.05` branch — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| nixpkgs | `release-26.05` branch — `php82` | `8.2.36` | — | — | :x: Vulnerable — needs 8.2.37 |
-| nixpkgs | `nixpkgs-unstable` — `php85` (default) | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| nixpkgs | `nixpkgs-unstable` — `php86` | `8.6.0` | — | — | :x: Vulnerable — needs 8.6.1 |
-| nixpkgs | `nixpkgs-unstable` — `php84` | `8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| nixpkgs | `nixpkgs-unstable` — `php83` | `8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| OpenBSD ports | `-current` — `lang/php/8.4` (default) | `8.4.28p0` | — | — | :x: Vulnerable — needs 8.4.29 |
-| OpenBSD ports | `-current` — `lang/php/8.5` | `8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| OpenBSD ports | `-current` — `lang/php/8.3` | `8.3.37p0` | — | — | :x: Vulnerable — needs 8.3.38 |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.4` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 committed, package not built yet |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.5` | `8.5.13` | — | — | :warning: Staged — 8.5.14 committed, package not built yet |
-| OpenBSD ports | 8.0 `-stable` — `lang/php/8.3` | `8.3.37` | — | — | :warning: Staged — 8.3.38 committed, package not built yet |
-| pkgsrc | `pkgsrc-current` — `php84` (default) | `php84-8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| pkgsrc | `pkgsrc-current` — `php85` | `php85-8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| pkgsrc | `pkgsrc-current` — `php83` | `php83-8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| pkgsrc | `pkgsrc-current` — `php82` | `php82-8.2.36` | — | — | :x: Vulnerable — needs 8.2.37 |
+| FreeBSD ports | `2026Q4` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `2026Q4` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `2026Q4` — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable` — `php85` (default) | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `master` |
+| NixOS | `nixos-unstable` — `php86` | `8.6.0` | — | — | :warning: Staged — 8.6.1 on `master` |
+| NixOS | `nixos-unstable` — `php84` | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `master` |
+| NixOS | `nixos-unstable` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `master` |
+| NixOS | `nixos-unstable-small` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable-small` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable-small` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable-small` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11` — `php86` | `8.6.1` | `8.6.1` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11` — `php84` | `8.4.29` | `8.4.29` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11` — `php83` | `8.3.38` | `8.3.38` | 2026-12-18 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11-small` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11-small` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11-small` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.11-small` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05` — `php84` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `release-26.05` |
+| NixOS | `nixos-26.05` — `php85` | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `release-26.05` |
+| NixOS | `nixos-26.05` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `release-26.05` |
+| NixOS | `nixos-26.05` — `php82` | `8.2.36` | — | — | :warning: Staged — 8.2.37 on `release-26.05` |
+| NixOS | `nixos-26.05-small` — `php84` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `release-26.05` |
+| NixOS | `nixos-26.05-small` — `php85` | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `release-26.05` |
+| NixOS | `nixos-26.05-small` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `release-26.05` |
+| NixOS | `nixos-26.05-small` — `php82` | `8.2.36` | — | — | :warning: Staged — 8.2.37 on `release-26.05` |
+| nixpkgs | `master` branch — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `master` branch — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `master` branch — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `master` branch — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.11` branch — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.11` branch — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.11` branch — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.11` branch — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.05` branch — `php84` (default) | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.05` branch — `php85` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.05` branch — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `release-26.05` branch — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-unstable` — `php85` (default) | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `master` |
+| nixpkgs | `nixpkgs-unstable` — `php86` | `8.6.0` | — | — | :warning: Staged — 8.6.1 on `master` |
+| nixpkgs | `nixpkgs-unstable` — `php84` | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `master` |
+| nixpkgs | `nixpkgs-unstable` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `master` |
+| OpenBSD ports | `-current` — `lang/php/8.4` (default) | `8.4.29p0` | `8.4.29p0` | 2026-12-17 | :white_check_mark: Fixed |
+| OpenBSD ports | `-current` — `lang/php/8.5` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| OpenBSD ports | `-current` — `lang/php/8.3` | `8.3.38p0` | `8.3.38p0` | 2026-12-17 | :white_check_mark: Fixed |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.4` (default) | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.5` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| OpenBSD ports | 8.0 `-stable` — `lang/php/8.3` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php84` (default) | `php84-8.4.29nb1` | `php84-8.4.29nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php85` | `php85-8.5.14nb1` | `php85-8.5.14nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php83` | `php83-8.3.38nb1` | `php83-8.3.38nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php82` | `php82-8.2.37nb1` | `php82-8.2.37nb1` | 2026-12-17 | :white_check_mark: Fixed |
 | pkgsrc | `pkgsrc-2026Q3` — `php84` (default) | `php84-8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
 | pkgsrc | `pkgsrc-2026Q3` — `php85` | `php85-8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
 | pkgsrc | `pkgsrc-2026Q3` — `php83` | `php83-8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
@@ -258,16 +258,16 @@ Debian's stable suites normally receive new PHP point releases as
 security updates, published in the suite's `-security` archive. A host
 without that archive in its APT sources will not get them.
 
-The fixed `php8.6` for sid has been accepted, but `apt` cannot install it
-until it reaches the archive. forky gets it later, once it migrates from
-sid.
+sid's `php8.6` closed all 15 issues in its latest upload, so a sid host
+with that package installed is covered. forky's `php8.6` and both
+suites' `php8.4` are still on pre-fix versions, with no upload yet;
+forky gets `php8.6`'s fix once it migrates from sid.
 
 trixie's `php8.4` closed all 15 issues in its latest security-archive
 upload, so a trixie host with that archive enabled is covered.
 
-bookworm's `php8.2` security archive already carries a newer build, but
-the security tracker has not yet confirmed it closes every issue —
-don't treat a bookworm host as fixed until it does.
+bookworm's `php8.2` closed all 15 issues in its latest security-archive
+upload too, so a bookworm host with that archive enabled is covered.
 
 ### FreeBSD ports
 
@@ -328,9 +328,9 @@ changes. It does not by itself mean a security fix. The Apache module and
 the CGI program are subpackages, `php-apache` and `php-cgi`, updated
 together with the main package.
 
-8.0 `-stable`'s port tree already carries the fix for all three
-branches, but the published package set has not rebuilt from it yet —
-`pkg_add -u` will not pick up a fixed PHP until it does.
+`-current` and 8.0 `-stable` both carry the fix for all three branches
+now, in the port tree and the published package set alike —
+`pkg_add -u` on either picks it up.
 
 ### pkgsrc
 
@@ -525,33 +525,49 @@ fact, so that any row can be audited. Most readers never need it.
     `php-defaults`.
   - A row's verdict comes from the security tracker's entry for each CVE
     and the changelog of the version the suite ships.
-  - sid's `php8.6` Staged status is the tracker naming 8.6.1-1 as the
-    fixed version on every CVE page, ahead of the archive.
+  - sid's `php8.6` *Fixed since* is `first_seen` for the `debian`
+    archive on snapshot.debian.org.
   - trixie's `php8.4` *Fixed since* is `first_seen` for the
     `debian-security` archive on snapshot.debian.org.
-  - bookworm's `php8.2` Staged status is the tracker still marking the
-    suite vulnerable on every CVE page despite the archive's version.
+  - bookworm's `php8.2` *Fixed since* is `first_seen` for the
+    `debian-security` archive on snapshot.debian.org.
 - **FreeBSD ports** (via `scripts/freebsd-ports-versions`, reading the
   ports tree):
   - Versions are the ones `pkg` prints, with `PORTREVISION` as `_N`.
   - The default branch is `PHP_DEFAULT` in `Mk/bsd.default-versions.mk`.
+  - *Fixed since* on `main` is each branch's version-bump commit date;
+    on `2026Q4` it is the MFH (merge from head) commit's own date.
 - **NixOS and nixpkgs** (via `scripts/nixpkgs-versions`, at the revision
-  each channel publishes):
+  each channel publishes, and on `master`, `release-26.11`, and
+  `release-26.05`):
   - Versions come from `pkgs/development/interpreters/php/default.nix`.
   - `php82` was removed from `master` on 2026-10-21, in merge
     `00e46e05`, and is absent from `release-26.11`.
   - The Apache module on NixOS is thread-safe: `services.httpd` asserts a
     ZTS build when `enablePHP` is set.
+  - `master`'s *Fixed since* is each branch's bump commit date; `php86`
+    `5ecfc77cd7d4`, `php85` `cf109a23bd94`, `php84` `437058a7e4d6`,
+    `php83` `c41623606f3e`, all 2026-12-17.
+  - `release-26.11`'s and `release-26.05`'s *Fixed since* is their
+    single four-branch backport commit's date, `244f9b0dc61a` and
+    `3a1518b83f36` respectively, both 2026-12-17.
+  - `nixos-unstable-small`'s *First fixed*/*Fixed since* come from
+    `scripts/nixos-first-shipped` at release `nixos-27.05pre1144218.cedfe51f8955`.
+  - `nixos-26.11`'s come from release `nixos-26.11.2936.d33083e70a19`;
+    `nixos-26.11-small`'s from `nixos-26.11.2916.244f9b0dc61a`.
 - **OpenBSD ports** (via `scripts/openbsd-ports-versions` for
-  `-current`, and CVSweb for 8.0 `-stable`):
+  `-current`, and CVSweb and the package mirror for 8.0 `-stable`):
   - 8.0 `-stable` is the `OPENBSD_8_0` branch of each port's Makefile.
   - The `packages-stable` index shows when a build reaches the mirrors.
   - `lang/php/8.6` exists in the tree but is not built.
-  - The `OPENBSD_8_0` branch's Makefiles already carry each branch's
-    fixed `PHP_VERSION`, ahead of the published packages.
+  - `-current`'s *Fixed since* is each port's `PHP_VERSION` bump commit
+    date on `master`; 8.0 `-stable`'s is the rebuilt package's date in
+    `packages-stable`. Both landed 2026-12-17.
 - **pkgsrc** (via `scripts/pkgsrc-versions`, reading the repository):
   - Versions and the default branch come from `lang/php/phpversion.mk`,
     and `nbN` from each package's `PKGREVISION`.
+  - `pkgsrc-current`'s *Fixed since* is each `PHPxx_VERSION` bump
+    commit's date in `lang/php/phpversion.mk`, all 2026-12-17.
 {{< /details >}}
 
 ## References
