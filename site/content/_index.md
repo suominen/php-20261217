@@ -20,7 +20,7 @@ cover:
 | Types | Memory corruption in the Apache module and the JIT, SQL injection, shell command injection, disk exhaustion, denial of service, information leaks, cross-site scripting |
 | Affected | Every PHP release before the five above; PHP 8.1 and older are end of life and get no fix from PHP |
 | Who is exposed | Depends on the bug: most need a particular server setup, setting, or coding pattern — see [What each bug needs](#what-each-bug-needs) |
-| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-128988 at 1.16% (69th percentile, scored 2026-12-18) |
+| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-128988 at 3.73% (90th percentile, scored 2026-12-19) |
 | Public exploit | None named by PHP. Its advisories say command execution was demonstrated in testing for CVE-2026-151113 (with known memory addresses) and CVE-2026-150630 (in a controlled application) |
 {.summary}
 
@@ -187,10 +187,10 @@ selects.
 | NixOS | `nixos-26.11-small` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
 | NixOS | `nixos-26.11-small` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | NixOS | `nixos-26.11-small` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
-| NixOS | `nixos-26.05` — `php84` (default) | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `release-26.05` |
-| NixOS | `nixos-26.05` — `php85` | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `release-26.05` |
-| NixOS | `nixos-26.05` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `release-26.05` |
-| NixOS | `nixos-26.05` — `php82` | `8.2.36` | — | — | :warning: Staged — 8.2.37 on `release-26.05` |
+| NixOS | `nixos-26.05` — `php84` (default) | `8.4.29` | `8.4.29` | 2026-12-19 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05` — `php85` | `8.5.14` | `8.5.14` | 2026-12-19 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05` — `php83` | `8.3.38` | `8.3.38` | 2026-12-19 | :white_check_mark: Fixed |
+| NixOS | `nixos-26.05` — `php82` | `8.2.37` | `8.2.37` | 2026-12-19 | :white_check_mark: Fixed |
 | NixOS | `nixos-26.05-small` — `php84` (default) | `8.4.29` | `8.4.29` | 2026-12-18 | :white_check_mark: Fixed |
 | NixOS | `nixos-26.05-small` — `php85` | `8.5.14` | `8.5.14` | 2026-12-18 | :white_check_mark: Fixed |
 | NixOS | `nixos-26.05-small` — `php83` | `8.3.38` | `8.3.38` | 2026-12-18 | :white_check_mark: Fixed |
@@ -574,6 +574,8 @@ fact, so that any row can be audited. Most readers never need it.
   - `nixpkgs-26.11`'s come from release
     `nixpkgs-26.11pre1132467.ed6469a1edf6`, found against
     `244f9b0dc61a`.
+  - `nixos-26.05`'s come from release
+    `nixos-26.05.16147.048a61b1bf7f`, found against `3a1518b83f36`.
   - `nixos-26.05-small`'s come from release
     `nixos-26.05.16096.c667bdf31309`, found against `3a1518b83f36`.
 - **OpenBSD ports** (via `scripts/openbsd-ports-versions` for
