@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-18
+lastmod: 2026-12-19
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -221,14 +221,14 @@ selects.
 | OpenBSD ports | 8.0 `-stable` — `lang/php/8.4` (default) | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | OpenBSD ports | 8.0 `-stable` — `lang/php/8.5` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | OpenBSD ports | 8.0 `-stable` — `lang/php/8.3` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
-| pkgsrc | `pkgsrc-current` — `php84` (default) | `php84-8.4.29nb1` | `php84-8.4.29nb1` | 2026-12-17 | :white_check_mark: Fixed |
-| pkgsrc | `pkgsrc-current` — `php85` | `php85-8.5.14nb1` | `php85-8.5.14nb1` | 2026-12-17 | :white_check_mark: Fixed |
-| pkgsrc | `pkgsrc-current` — `php83` | `php83-8.3.38nb1` | `php83-8.3.38nb1` | 2026-12-17 | :white_check_mark: Fixed |
-| pkgsrc | `pkgsrc-current` — `php82` | `php82-8.2.37nb1` | `php82-8.2.37nb1` | 2026-12-17 | :white_check_mark: Fixed |
-| pkgsrc | `pkgsrc-2026Q3` — `php84` (default) | `php84-8.4.28` | — | — | :x: Vulnerable — needs 8.4.29 |
-| pkgsrc | `pkgsrc-2026Q3` — `php85` | `php85-8.5.13` | — | — | :x: Vulnerable — needs 8.5.14 |
-| pkgsrc | `pkgsrc-2026Q3` — `php83` | `php83-8.3.37` | — | — | :x: Vulnerable — needs 8.3.38 |
-| pkgsrc | `pkgsrc-2026Q3` — `php82` | `php82-8.2.36` | — | — | :x: Vulnerable — needs 8.2.37 |
+| pkgsrc | `pkgsrc-current` — `php84` (default) | `php84-8.4.29nb2` | `php84-8.4.29nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php85` | `php85-8.5.14nb2` | `php85-8.5.14nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php83` | `php83-8.3.38nb2` | `php83-8.3.38nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-current` — `php82` | `php82-8.2.37nb2` | `php82-8.2.37nb1` | 2026-12-17 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php84` (default) | `php84-8.4.29` | `php84-8.4.29` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php85` | `php85-8.5.14` | `php85-8.5.14` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php83` | `php83-8.3.38` | `php83-8.3.38` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php82` | `php82-8.2.37` | `php82-8.2.37` | 2026-12-18 | :white_check_mark: Fixed |
 {.distros}
 
 ### PHP
@@ -350,6 +350,10 @@ through `lang/php85`, with 8.4 as the default. PHP 8.6 is not packaged.
 - **`pkgsrc-current`** — the development branch
 - **`pkgsrc-2026Q3`** — the stable quarterly branch, which receives
   security fixes from `pkgsrc-current`
+
+Both branches now close all 15 issues: `pkgsrc-current` since
+2026-12-17, and `pkgsrc-2026Q3` since 2026-12-18 via four pullup
+tickets, one per branch.
 
 `lang/php56` and `lang/php74` are still there for old applications. Both
 branches are long past end of life and have none of these fixes. Move to
@@ -585,6 +589,9 @@ fact, so that any row can be audited. Most readers never need it.
     and `nbN` from each package's `PKGREVISION`.
   - `pkgsrc-current`'s *Fixed since* is each `PHPxx_VERSION` bump
     commit's date in `lang/php/phpversion.mk`, all 2026-12-17.
+  - `pkgsrc-2026Q3`'s *Fixed since* is each branch's pullup-ticket
+    commit date in `lang/php/phpversion.mk` (tickets #7435–#7438), all
+    2026-12-18.
 {{< /details >}}
 
 ## References
