@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -20,7 +20,7 @@ cover:
 | Types | Memory corruption in the Apache module and the JIT, SQL injection, shell command injection, disk exhaustion, denial of service, information leaks, cross-site scripting |
 | Affected | Every PHP release before the five above; PHP 8.1 and older are end of life and get no fix from PHP |
 | Who is exposed | Depends on the bug: most need a particular server setup, setting, or coding pattern — see [What each bug needs](#what-each-bug-needs) |
-| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-128988 at 3.73% (90th percentile, scored 2026-12-19) |
+| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-151113 at 4.36% (92nd percentile, scored 2026-12-22) |
 | Public exploit | None named by PHP. Its advisories say command execution was demonstrated in testing for CVE-2026-151113 (with known memory addresses) and CVE-2026-150630 (in a controlled application) |
 {.summary}
 
@@ -157,8 +157,8 @@ selects.
 | PHP | 8.2 | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
 | Debian | sid (unstable) — `php8.6` (default) | `8.6.1-1` | `8.6.1-1` | 2026-12-17 | :white_check_mark: Fixed |
 | Debian | sid (unstable) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
-| Debian | forky (testing) — `php8.4` (default) | `8.4.28-3` | — | — | :x: Vulnerable |
-| Debian | forky (testing) — `php8.6` | `8.6.0-6` | — | — | :x: Vulnerable |
+| Debian | forky (testing) — `php8.6` (default) | `8.6.0-6` | — | — | :x: Vulnerable |
+| Debian | forky (testing) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | 13 (trixie) — `php8.4` (default) | `8.4.29-1~deb13u1` | `8.4.29-1~deb13u1` | 2026-12-17 | :white_check_mark: Fixed — DSA-6720-1 |
 | Debian | 12 (bookworm) — `php8.2` (default) | `8.2.37-1~deb12u1` | `8.2.37-1~deb12u1` | 2026-12-17 | :white_check_mark: Fixed — DLA-4993-1 |
 | FreeBSD ports | `main` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
@@ -250,8 +250,8 @@ supported branch.
 
 Debian packages each PHP branch as its own source package:
 
-- **sid** and **forky** — `php8.6` and `php8.4`; sid defaults to 8.6,
-  forky to 8.4
+- **sid** — `php8.6` (default) and `php8.4`
+- **forky** — `php8.6` (default); `php8.4` has left testing
 - **trixie** — `php8.4`
 - **bookworm** — `php8.2`, with updates from the LTS team
 
@@ -263,9 +263,14 @@ security updates, published in the suite's `-security` archive. A host
 without that archive in its APT sources will not get them.
 
 sid's `php8.6` closed all 15 issues in its latest upload, so a sid host
-with that package installed is covered. forky's `php8.6` and both
-suites' `php8.4` are still on pre-fix versions, with no upload yet;
-forky gets `php8.6`'s fix once it migrates from sid.
+with that package installed is covered. sid's `php8.4` and forky's
+`php8.6` are still on pre-fix versions, with no upload yet; forky gets
+the fix once `php8.6` migrates from sid.
+
+Debian dropped `php8.4` from forky entirely, leaving `php8.6` as
+forky's only PHP source there. A forky host still running `php8.4`
+needs to move to `php8.6` — no further fix is coming for `php8.4` on
+forky.
 
 trixie's `php8.4` closed all 15 issues in its latest security-archive
 upload, so a trixie host with that archive enabled is covered.
@@ -545,6 +550,8 @@ fact, so that any row can be audited. Most readers never need it.
     `debian-security` archive on snapshot.debian.org.
   - bookworm's `php8.2` *Fixed since* is `first_seen` for the
     `debian-security` archive on snapshot.debian.org.
+  - the security tracker's source-package page for `php8.4` no longer
+    lists forky, leaving `php8.6` as forky's only source and default.
 - **FreeBSD ports** (via `scripts/freebsd-ports-versions`, reading the
   ports tree):
   - Versions are the ones `pkg` prints, with `PORTREVISION` as `_N`.
