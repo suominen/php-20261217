@@ -1199,7 +1199,7 @@ JavaScript; read the same data from the REST API,
 
 ## Build environment
 
-- Hugo **≥ 0.146.0** (PaperMod's minimum); the standard edition
+- Hugo **≥ 0.158.0** (PaperMod's minimum); the standard edition
   suffices — no Sass or image processing in this site. Debian apt is
   too old: `go install github.com/gohugoio/hugo@latest`, kept current
   with `gup update` (see `~/src/cve-tracker-template/NEW-TRACKER.md`
@@ -1383,12 +1383,6 @@ Finally, from `~/src/php-20261217`:
 `git worktree remove ~/src/auto-update/php-20261217` and
 `git branch -d auto-update`. Removing the unit without the worktree (or
 the reverse) shows up as misconfigured in the next sweep's mail.
-
-## Known harmless warnings during build
-
-PaperMod's templates still call `.Language.LanguageDirection` and
-`.Language.LanguageCode`, deprecated in Hugo 0.158.0. The build emits `WARN
-deprecated:` lines for both. Upstream theme issue — don't fix it here.
 
 ## License
 
