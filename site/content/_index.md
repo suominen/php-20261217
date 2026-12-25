@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-22
+lastmod: 2026-12-25
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -20,7 +20,7 @@ cover:
 | Types | Memory corruption in the Apache module and the JIT, SQL injection, shell command injection, disk exhaustion, denial of service, information leaks, cross-site scripting |
 | Affected | Every PHP release before the five above; PHP 8.1 and older are end of life and get no fix from PHP |
 | Who is exposed | Depends on the bug: most need a particular server setup, setting, or coding pattern — see [What each bug needs](#what-each-bug-needs) |
-| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-151113 at 4.36% (92nd percentile, scored 2026-12-22) |
+| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-151113 at 7.44% (95th percentile, scored 2026-12-25) |
 | Public exploit | None named by PHP. Its advisories say command execution was demonstrated in testing for CVE-2026-151113 (with known memory addresses) and CVE-2026-150630 (in a controlled application) |
 {.summary}
 
@@ -171,10 +171,10 @@ selects.
 | FreeBSD ports | `2026Q4` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `2026Q4` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `2026Q4` — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
-| NixOS | `nixos-unstable` — `php85` (default) | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `master` |
-| NixOS | `nixos-unstable` — `php86` | `8.6.0` | — | — | :warning: Staged — 8.6.1 on `master` |
-| NixOS | `nixos-unstable` — `php84` | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `master` |
-| NixOS | `nixos-unstable` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `master` |
+| NixOS | `nixos-unstable` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-25 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable` — `php86` | `8.6.1` | `8.6.1` | 2026-12-25 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable` — `php84` | `8.4.29` | `8.4.29` | 2026-12-25 | :white_check_mark: Fixed |
+| NixOS | `nixos-unstable` — `php83` | `8.3.38` | `8.3.38` | 2026-12-25 | :white_check_mark: Fixed |
 | NixOS | `nixos-unstable-small` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | NixOS | `nixos-unstable-small` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
 | NixOS | `nixos-unstable-small` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
@@ -211,10 +211,10 @@ selects.
 | nixpkgs | `nixpkgs-26.11` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `nixpkgs-26.11` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | nixpkgs | `nixpkgs-26.11` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
-| nixpkgs | `nixpkgs-unstable` — `php85` (default) | `8.5.13` | — | — | :warning: Staged — 8.5.14 on `master` |
-| nixpkgs | `nixpkgs-unstable` — `php86` | `8.6.0` | — | — | :warning: Staged — 8.6.1 on `master` |
-| nixpkgs | `nixpkgs-unstable` — `php84` | `8.4.28` | — | — | :warning: Staged — 8.4.29 on `master` |
-| nixpkgs | `nixpkgs-unstable` — `php83` | `8.3.37` | — | — | :warning: Staged — 8.3.38 on `master` |
+| nixpkgs | `nixpkgs-unstable` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-25 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-unstable` — `php86` | `8.6.1` | `8.6.1` | 2026-12-25 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-unstable` — `php84` | `8.4.29` | `8.4.29` | 2026-12-25 | :white_check_mark: Fixed |
+| nixpkgs | `nixpkgs-unstable` — `php83` | `8.3.38` | `8.3.38` | 2026-12-25 | :white_check_mark: Fixed |
 | OpenBSD ports | `-current` — `lang/php/8.4` (default) | `8.4.29p0` | `8.4.29p0` | 2026-12-17 | :white_check_mark: Fixed |
 | OpenBSD ports | `-current` — `lang/php/8.5` | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | OpenBSD ports | `-current` — `lang/php/8.3` | `8.3.38p0` | `8.3.38p0` | 2026-12-17 | :white_check_mark: Fixed |
@@ -574,13 +574,20 @@ fact, so that any row can be audited. Most readers never need it.
   - `release-26.11`'s and `release-26.05`'s *Fixed since* is their
     single four-branch backport commit's date, `244f9b0dc61a` and
     `3a1518b83f36` respectively, both 2026-12-17.
-  - `nixos-unstable-small`'s *First fixed*/*Fixed since* come from
-    `scripts/nixos-first-shipped` at release `nixos-27.05pre1144218.cedfe51f8955`.
+  - `nixos-unstable`'s *First fixed*/*Fixed since* come from
+    `scripts/nixos-first-shipped` at release
+    `nixos-27.05pre1151249.cdaea047fcab`, found against the four
+    `master` bump commits above.
+  - `nixos-unstable-small`'s come from release
+    `nixos-27.05pre1144218.cedfe51f8955`.
   - `nixos-26.11`'s come from release `nixos-26.11.2936.d33083e70a19`;
     `nixos-26.11-small`'s from `nixos-26.11.2916.244f9b0dc61a`.
   - `nixpkgs-26.11`'s come from release
     `nixpkgs-26.11pre1132467.ed6469a1edf6`, found against
     `244f9b0dc61a`.
+  - `nixpkgs-unstable`'s come from release
+    `nixpkgs-27.05pre1151133.c6886d43ba48`, found against the same
+    `master` bump commits.
   - `nixos-26.05`'s come from release
     `nixos-26.05.16147.048a61b1bf7f`, found against `3a1518b83f36`.
   - `nixos-26.05-small`'s come from release
