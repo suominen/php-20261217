@@ -229,6 +229,10 @@ selects.
 | pkgsrc | `pkgsrc-2026Q4` — `php85` | `php85-8.5.14nb2` | `php85-8.5.14nb2` | — | :white_check_mark: Fixed — since the branch was cut |
 | pkgsrc | `pkgsrc-2026Q4` — `php83` | `php83-8.3.38nb2` | `php83-8.3.38nb2` | — | :white_check_mark: Fixed — since the branch was cut |
 | pkgsrc | `pkgsrc-2026Q4` — `php82` | `php82-8.2.37nb2` | `php82-8.2.37nb2` | — | :white_check_mark: Fixed — since the branch was cut |
+| pkgsrc | `pkgsrc-2026Q3` — `php84` (default) | `php84-8.4.29` | `php84-8.4.29` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php85` | `php85-8.5.14` | `php85-8.5.14` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php83` | `php83-8.3.38` | `php83-8.3.38` | 2026-12-18 | :white_check_mark: Fixed |
+| pkgsrc | `pkgsrc-2026Q3` — `php82` | `php82-8.2.37` | `php82-8.2.37` | 2026-12-18 | :white_check_mark: Fixed |
 {.distros}
 
 ### PHP
@@ -355,14 +359,15 @@ through `lang/php85`, with 8.4 as the default. PHP 8.6 is not packaged.
 - **`pkgsrc-current`** — the development branch
 - **`pkgsrc-2026Q4`** — the stable quarterly branch, which receives
   security fixes from `pkgsrc-current`
+- **`pkgsrc-2026Q3`** — the quarterly branch it superseded
 
-Both branches close all 15 issues. `pkgsrc-2026Q4` was branched from
+All three branches close all 15 issues. `pkgsrc-2026Q4` was branched from
 `pkgsrc-current` after the four updates were committed there, so it
 has carried them from the start.
 
-`pkgsrc-2026Q3`, which it superseded, received the same four updates
-before the cut. It gets no further fixes — a host still on it should
-move to `pkgsrc-2026Q4`.
+`pkgsrc-2026Q3` received the same four updates before the cut, via
+four pullup tickets, one per branch. It gets no further fixes — a
+host still on it should move to `pkgsrc-2026Q4`.
 
 `lang/php56` and `lang/php74` are still there for old applications. Both
 branches are long past end of life and have none of these fixes. Move to
@@ -606,14 +611,17 @@ fact, so that any row can be audited. Most readers never need it.
     `packages-stable`. Both landed 2026-12-17.
 - **pkgsrc** (via `scripts/pkgsrc-versions`, reading the repository):
   - Versions and the default branch come from `lang/php/phpversion.mk`,
-    and `nbN` from each package's `PKGREVISION`, on `origin/trunk` and
-    `origin/pkgsrc-2026Q4`.
+    and `nbN` from each package's `PKGREVISION`, on `origin/trunk`,
+    `origin/pkgsrc-2026Q4` and `origin/pkgsrc-2026Q3`.
   - `pkgsrc-current`'s *Fixed since* is each `PHPxx_VERSION` bump
     commit's date in `lang/php/phpversion.mk`, all 2026-12-17.
   - `origin/pkgsrc-2026Q4` was cut from `origin/trunk` at
     `3bea2b3ef121`, which contains all four of those bump commits and
     builds the identifiers in *First fixed*; its first own commit,
     `b2f8eccced0d`, is dated 2026-12-26.
+  - `pkgsrc-2026Q3`'s *Fixed since* is each branch's pullup-ticket
+    commit date in `lang/php/phpversion.mk` (tickets #7435–#7438), all
+    2026-12-18.
 {{< /details >}}
 
 ## References

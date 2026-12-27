@@ -587,7 +587,7 @@ and OpenBSD ports trees, which the user added at seed (2026-12-17).
 | NixOS `nixos-unstable`, `nixos-26.11`, `nixos-26.05`, and their `-small` channels | `scripts/nixpkgs-versions` at each channel's revision |
 | nixpkgs `master`, `release-26.11`, `release-26.05` branches, `nixpkgs-26.11`, `nixpkgs-unstable` | `scripts/nixpkgs-versions` |
 | OpenBSD ports `-current`, 8.0 `-stable` × 8.3 to 8.5 | `scripts/openbsd-ports-versions`; the package mirror and the CVS web for `-stable` |
-| pkgsrc `pkgsrc-current`, `pkgsrc-2026Q4` × `php82` to `php85` | `scripts/pkgsrc-versions` |
+| pkgsrc `pkgsrc-current`, `pkgsrc-2026Q4`, `pkgsrc-2026Q3` × `php82` to `php85` | `scripts/pkgsrc-versions` |
 
 Other distributions (Ubuntu, Fedora, Rocky/RHEL, Alpine, Arch, Amazon,
 Proxmox VE) are out of scope. Adding one later follows
@@ -602,17 +602,17 @@ tracked* keeps its rows, frozen at their final verdict.
 
 **`pkgsrc-2026Q4` was cut on 2026-12-26**, after trunk took the fixed
 releases, so its rows are born fixed (see "A release born fixed has no
-*Fixed since* date" above). The `pkgsrc-2026Q3` rows had all flipped
-(2026-12-18, pullup tickets #7435–#7438), so they were retired with
-the cut and the helper no longer reads that branch; the `### pkgsrc`
-prose keeps one paragraph for hosts still on it.
+*Fixed since* date" above). `pkgsrc-2026Q3` was superseded that day,
+its rows already fixed (2026-12-18, pullup tickets #7435–#7438): the
+rows stay, and the helper still reads the branch.
 
 **When `pkgsrc-2027Q1` is cut** (around the end of March), add its
 rows above the `pkgsrc-2026Q4` ones and add the branch to `BRANCHES` in
 `scripts/pkgsrc-versions` in an interactive session (the headless agent
 cannot edit `scripts/`). A branch cut after trunk took the fixes is born
 fixed: see "A release born fixed has no *Fixed since* date" above.
-Retire the older quarterly rows only once they have flipped.
+The older quarterly's rows stay, whatever their verdict: a row the
+tracker has carried is not removed when its branch is superseded.
 
 ## The lookup helpers and `scripts/tracked-ids`
 
@@ -885,8 +885,9 @@ If `~/src/nixos/nixpkgs` is missing, fail loudly rather than guessing.
 
 pkgsrc (the NetBSD package collection; also used on SmartOS, macOS via
 pkgin, etc.) lives in a local clone at `~/src/netbsd/pkgsrc`. Track
-`origin/trunk` (= `pkgsrc-current`, the rolling tip) and the current
-quarterly stable branch, `origin/pkgsrc-2026Q4` — quarterly
+`origin/trunk` (= `pkgsrc-current`, the rolling tip), the current
+quarterly stable branch, `origin/pkgsrc-2026Q4`, and its predecessor
+`origin/pkgsrc-2026Q3`, superseded while tracked — quarterly
 branches receive fixes by cherry-pick and can lag trunk by weeks, and
 quarterly is what most pkgsrc hosts actually run.
 

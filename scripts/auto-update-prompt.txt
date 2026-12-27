@@ -372,7 +372,8 @@ works without them.
       verdict — see "OpenBSD verification recipe" in CLAUDE.md.
 
    f. pkgsrc — one command covers lang/php82 to lang/php85 on
-      origin/trunk (= pkgsrc-current) and origin/pkgsrc-2026Q4:
+      origin/trunk (= pkgsrc-current), origin/pkgsrc-2026Q4 and
+      origin/pkgsrc-2026Q3:
 
         @HELPERS@/pkgsrc-versions
 
