@@ -372,7 +372,7 @@ works without them.
       verdict — see "OpenBSD verification recipe" in CLAUDE.md.
 
    f. pkgsrc — one command covers lang/php82 to lang/php85 on
-      origin/trunk (= pkgsrc-current) and origin/pkgsrc-2026Q3:
+      origin/trunk (= pkgsrc-current) and origin/pkgsrc-2026Q4:
 
         @HELPERS@/pkgsrc-versions
 
@@ -386,12 +386,12 @@ works without them.
       commit, chosen by content (the oldest change reaching the fixed
       release; use the row's own PHPxx_VERSION):
 
-        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G '^PHP84_VERSION=' origin/pkgsrc-2026Q3 -- lang/php/phpversion.mk
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G '^PHP84_VERSION=' origin/pkgsrc-2026Q4 -- lang/php/phpversion.mk
 
       A backport patch leaves that version alone; date it by the patch
       naming the CVE instead:
 
-        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q3 -- lang/php84/patches/
+        @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q4 -- lang/php84/patches/
 
    g. New branches. The helpers read fixed lists, so they never show a
       branch nobody has listed. Look for one:
@@ -402,7 +402,7 @@ works without them.
         @HELPERS@/git-read -C ~/src/freebsd/ports ls-tree --name-only origin/main lang/ | grep -E '^lang/php[0-9]+$'
         @HELPERS@/git-read -C ~/src/openbsd/ports show origin/master:lang/php/Makefile | grep '^SUBDIR'
 
-      A newer quarterly branch than the table has (pkgsrc-2026Q4,
+      A newer quarterly branch than the table has (pkgsrc-2027Q1,
       FreeBSD 2027Q1), or a PHP branch it has no row for (pkgsrc's
       php56 and php74 are end of life and left out on purpose), needs an
       interactive session: say so in the commit message of a run that

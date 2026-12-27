@@ -587,7 +587,7 @@ and OpenBSD ports trees, which the user added at seed (2026-12-17).
 | NixOS `nixos-unstable`, `nixos-26.11`, `nixos-26.05`, and their `-small` channels | `scripts/nixpkgs-versions` at each channel's revision |
 | nixpkgs `master`, `release-26.11`, `release-26.05` branches, `nixpkgs-26.11`, `nixpkgs-unstable` | `scripts/nixpkgs-versions` |
 | OpenBSD ports `-current`, 8.0 `-stable` × 8.3 to 8.5 | `scripts/openbsd-ports-versions`; the package mirror and the CVS web for `-stable` |
-| pkgsrc `pkgsrc-current`, `pkgsrc-2026Q3` × `php82` to `php85` | `scripts/pkgsrc-versions` |
+| pkgsrc `pkgsrc-current`, `pkgsrc-2026Q4` × `php82` to `php85` | `scripts/pkgsrc-versions` |
 
 Other distributions (Ubuntu, Fedora, Rocky/RHEL, Alpine, Arch, Amazon,
 Proxmox VE) are out of scope. Adding one later follows
@@ -600,8 +600,15 @@ rows. Debian bullseye (LTS ended 2026-08-31), `pkgsrc-2026Q2` and
 mention them on the page. A release that goes end-of-life *while
 tracked* keeps its rows, frozen at their final verdict.
 
-**When `pkgsrc-2026Q4` is cut** (around the end of December), add its
-rows above the `pkgsrc-2026Q3` ones and add the branch to `BRANCHES` in
+**`pkgsrc-2026Q4` was cut on 2026-12-26**, after trunk took the fixed
+releases, so its rows are born fixed (see "A release born fixed has no
+*Fixed since* date" above). The `pkgsrc-2026Q3` rows had all flipped
+(2026-12-18, pullup tickets #7435–#7438), so they were retired with
+the cut and the helper no longer reads that branch; the `### pkgsrc`
+prose keeps one paragraph for hosts still on it.
+
+**When `pkgsrc-2027Q1` is cut** (around the end of March), add its
+rows above the `pkgsrc-2026Q4` ones and add the branch to `BRANCHES` in
 `scripts/pkgsrc-versions` in an interactive session (the headless agent
 cannot edit `scripts/`). A branch cut after trunk took the fixes is born
 fixed: see "A release born fixed has no *Fixed since* date" above.
@@ -879,7 +886,7 @@ If `~/src/nixos/nixpkgs` is missing, fail loudly rather than guessing.
 pkgsrc (the NetBSD package collection; also used on SmartOS, macOS via
 pkgin, etc.) lives in a local clone at `~/src/netbsd/pkgsrc`. Track
 `origin/trunk` (= `pkgsrc-current`, the rolling tip) and the current
-quarterly stable branch, `origin/pkgsrc-2026Q3` — quarterly
+quarterly stable branch, `origin/pkgsrc-2026Q4` — quarterly
 branches receive fixes by cherry-pick and can lag trunk by weeks, and
 quarterly is what most pkgsrc hosts actually run.
 
@@ -907,13 +914,13 @@ PHP branch's version that reaches its fixed release. On the quarterly
 branch it is titled `Pullup ticket #NNNN …`:
 
 ```sh
-~/src/php-20261217/scripts/git-read -C ~/src/netbsd/pkgsrc log --format='%h %ad %s' --date=short -G '^PHP84_VERSION=' origin/pkgsrc-2026Q3 -- lang/php/phpversion.mk
+~/src/php-20261217/scripts/git-read -C ~/src/netbsd/pkgsrc log --format='%h %ad %s' --date=short -G '^PHP84_VERSION=' origin/pkgsrc-2026Q4 -- lang/php/phpversion.mk
 ```
 
 For a backport patch, search the patches for each CVE instead:
 
 ```sh
-~/src/php-20261217/scripts/git-read -C ~/src/netbsd/pkgsrc log --format='%h %ad %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q3 -- lang/php84/patches/
+~/src/php-20261217/scripts/git-read -C ~/src/netbsd/pkgsrc log --format='%h %ad %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q4 -- lang/php84/patches/
 ```
 
 The Apache module (`www/ap-php`) and PHP-FPM (`www/php-fpm`) are
