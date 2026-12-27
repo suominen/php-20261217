@@ -200,6 +200,11 @@ works without them.
 
         @HELPERS@/freebsd-ports-versions
 
+      A warning that a branch "is newer than every listed quarterly
+      branch" means a quarterly branch was cut: the helper prints its
+      rows too. Add them as "A new quarterly branch" in CLAUDE.md
+      says, and say so in the commit message.
+
       Record the version it prints verbatim (with `_N`) as Current
       version; never record `?` — read the Makefile instead:
 
@@ -377,6 +382,11 @@ works without them.
 
         @HELPERS@/pkgsrc-versions
 
+      A warning that a branch "is newer than every listed quarterly
+      branch" means a quarterly branch was cut: the helper prints its
+      rows too. Add them as "A new quarterly branch" in CLAUDE.md
+      says, and say so in the commit message.
+
       Record the identifier it prints (third column, what `pkg_info -e`
       reports) verbatim as Current version, `nbN` included. If it is
       `?`, read that package's Makefile with
@@ -394,8 +404,8 @@ works without them.
 
         @HELPERS@/git-read -C ~/src/netbsd/pkgsrc log --format='%h %cd %s' --date=short -G 'CVE-2026-<id>' origin/pkgsrc-2026Q4 -- lang/php84/patches/
 
-   g. New branches. The helpers read fixed lists, so they never show a
-      branch nobody has listed. Look for one:
+   g. New branches. The helpers read a new quarterly branch on their
+      own, but never a PHP branch nobody has listed. Look for one:
 
         @HELPERS@/git-read -C ~/src/netbsd/pkgsrc for-each-ref --format='%(refname:short)' 'refs/remotes/origin/pkgsrc-202*' | sort | tail -2
         @HELPERS@/git-read -C ~/src/netbsd/pkgsrc ls-tree --name-only origin/trunk lang/ | grep -E '^lang/php[0-9]+$'
@@ -404,8 +414,10 @@ works without them.
         @HELPERS@/git-read -C ~/src/openbsd/ports show origin/master:lang/php/Makefile | grep '^SUBDIR'
 
       A newer quarterly branch than the table has (pkgsrc-2027Q1,
-      FreeBSD 2027Q1), or a PHP branch it has no row for (pkgsrc's
-      php56 and php74 are end of life and left out on purpose), needs an
+      FreeBSD 2027Q1) is one the helpers above have already read and
+      warned about: its rows are added as "A new quarterly branch" in
+      CLAUDE.md says. A PHP branch the table has no row for (pkgsrc's
+      php56 and php74 are end of life and left out on purpose) needs an
       interactive session: say so in the commit message of a run that
       commits something else, or in your final message otherwise.
 

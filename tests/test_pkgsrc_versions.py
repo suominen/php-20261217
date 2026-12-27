@@ -135,6 +135,128 @@ class PkgsrcVersionsTest(TempDirTest):
             ("origin/pkgsrc-2027Q1", "lang/php84", "-", "-", "-",
              "absent")])
 
+    def test_newer_unlisted_quarterly_branch_is_read(self):
+        # NetBSD cut a branch since the list was last edited.
+        self.repo.publish("trunk", self.repo.commit(tree(ALL)))
+        old = self.repo.commit(tree(OLD))
+        self.repo.publish("pkgsrc-2026Q2", old)
+        self.repo.publish("pkgsrc-2026Q3", old)
+        self.repo.publish("pkgsrc-2026Q4", self.repo.commit(tree(ALL)))
+        result = self.lookup(phps="84")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([row[:3] for row in rows(result.stdout)], [
+            ("origin/trunk", "lang/php84", "php84-8.4.26"),
+            ("origin/pkgsrc-2026Q3", "lang/php84", "php84-8.4.25"),
+            ("origin/pkgsrc-2026Q4", "lang/php84", "php84-8.4.26")])
+        self.assertIn("warning: origin/pkgsrc-2026Q4 is newer than every "
+                      "listed quarterly branch", result.stderr)
+        self.assertNotIn("pkgsrc-2026Q2", result.stderr)
+
+    def test_every_newer_unlisted_quarterly_branch_is_read(self):
+        # Two cuts went by: both are read, the newest first.
+        sha = self.repo.commit(tree(ALL))
+        for name in ("trunk", "pkgsrc-2026Q3", "pkgsrc-2026Q4",
+                     "pkgsrc-2027Q1"):
+            self.repo.publish(name, sha)
+        result = self.lookup(phps="84")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([row[0] for row in rows(result.stdout)], [
+            "origin/trunk", "origin/pkgsrc-2026Q3",
+            "origin/pkgsrc-2027Q1", "origin/pkgsrc-2026Q4"])
+        for name in ("pkgsrc-2027Q1", "pkgsrc-2026Q4"):
+            self.assertIn("warning: origin/%s is newer than every listed "
+                          "quarterly branch" % name, result.stderr)
+        self.assertEqual(result.stderr.count("is newer than every"), 2)
+
+    def test_unlisted_branch_without_the_default_php_is_absent(self):
+        # A branch nobody listed must not fail the listed rows.
+        # The fixture's commits pile up, so the lacking tree goes first.
+        files = tree(ALL)
+        del files["lang/php84/Makefile"]
+        del files["lang/php84/patches/patch-configure.ac"]
+        self.repo.publish("pkgsrc-2026Q4", self.repo.commit(files))
+        self.repo.publish("pkgsrc-2026Q3", self.repo.commit(tree(OLD)))
+        self.repo.publish("trunk", self.repo.commit(tree(ALL)))
+        result = self.lookup(phps="85 84")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out = rows(result.stdout)
+        self.assertEqual([row[:3] for row in out[:4]], [
+            ("origin/trunk", "lang/php84", "php84-8.4.26"),
+            ("origin/trunk", "lang/php85", "php85-8.5.11"),
+            ("origin/pkgsrc-2026Q3", "lang/php84", "php84-8.4.25"),
+            ("origin/pkgsrc-2026Q3", "lang/php85", "php85-8.5.10")])
+        self.assertEqual(out[4], (
+            "origin/pkgsrc-2026Q4", "lang/php84", "-", "-", "-", "absent"))
+        self.assertEqual(out[5][:3], (
+            "origin/pkgsrc-2026Q4", "lang/php85", "php85-8.5.11"))
+
+    def test_unlisted_branch_without_phpversion_mk_is_absent(self):
+        self.repo.publish("pkgsrc-2026Q4",
+                          self.repo.commit({"README": "empty\n"}))
+        self.repo.publish("pkgsrc-2026Q3", self.repo.commit(tree(OLD)))
+        self.repo.publish("trunk", self.repo.commit(tree(ALL)))
+        result = self.lookup(phps="85 84")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(rows(result.stdout)[4:], [
+            ("origin/pkgsrc-2026Q4", "lang/php%s" % b, "-", "-", "-",
+             "absent") for b in ("85", "84")])
+
+    def test_local_branch_of_the_same_name_does_not_hide_it(self):
+        # refs/heads/origin/pkgsrc-2026Q4 makes git print the remote
+        # ref's short name as remotes/origin/pkgsrc-2026Q4. The new
+        # branch must not drop out of the run in silence: the name is
+        # ambiguous, and the run fails on it as it would for a listed
+        # branch.
+        sha = self.repo.commit(tree(ALL))
+        for name in ("trunk", "pkgsrc-2026Q3", "pkgsrc-2026Q4"):
+            self.repo.publish(name, sha)
+        self.repo.git("update-ref", "refs/heads/origin/pkgsrc-2026Q4", sha)
+        result = self.lookup(phps="84")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("warning: origin/pkgsrc-2026Q4 is newer",
+                      result.stderr)
+        self.assertIn("ambiguous", result.stderr)
+
+    def test_listed_branch_ahead_of_the_cut_reads_nothing_older(self):
+        # The newest listed quarterly decides, in the clone or not.
+        sha = self.repo.commit(tree(ALL))
+        for name in ("trunk", "pkgsrc-2026Q3", "pkgsrc-2026Q4"):
+            self.repo.publish(name, sha)
+        result = self.lookup(
+            branches="origin/trunk origin/pkgsrc-2027Q1 origin/pkgsrc-2026Q3",
+            phps="84")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([(row[0], row[-1] == "absent")
+                          for row in rows(result.stdout)], [
+            ("origin/trunk", False), ("origin/pkgsrc-2027Q1", True),
+            ("origin/pkgsrc-2026Q3", False)])
+        self.assertNotIn("is newer than every", result.stderr)
+
+    def test_two_listed_quarterly_branches_add_nothing(self):
+        sha = self.repo.commit(tree(ALL))
+        for name in ("trunk", "pkgsrc-2026Q3", "pkgsrc-2026Q4"):
+            self.repo.publish(name, sha)
+        for branches in (
+                "origin/trunk origin/pkgsrc-2026Q4 origin/pkgsrc-2026Q3",
+                "origin/trunk origin/pkgsrc-2026Q3 origin/pkgsrc-2026Q4"):
+            result = self.lookup(branches=branches, phps="84")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([row[0] for row in rows(result.stdout)],
+                             branches.split())
+            self.assertNotIn("is newer than every", result.stderr)
+
+    def test_no_quarterly_listed_reads_no_quarterly(self):
+        # A list without a quarterly branch asks for none.
+        sha = self.repo.commit(tree(ALL))
+        for name in ("trunk", "pkgsrc-2026Q3", "pkgsrc-2026Q4"):
+            self.repo.publish(name, sha)
+        for branches in ("origin/trunk", sha):
+            result = self.lookup(branches=branches, phps="84")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([row[0] for row in rows(result.stdout)],
+                             [branches])
+            self.assertNotIn("is newer than every", result.stderr)
+
     def test_malformed_quarterly_name_fails(self):
         self.repo.publish("trunk", self.repo.commit(tree(ALL)))
         result = self.lookup(branches="origin/trunk origin/pkgsrc-2026q3")

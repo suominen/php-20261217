@@ -97,7 +97,12 @@ or \`-\` when none is.
 
 A tracked quarterly branch the clone does not have yet -- one NetBSD
 has not cut -- or a PHP package a branch does not carry, prints \`-\`
-in every field and \`absent\` in the last. A missing origin/trunk, a
+in every field and \`absent\` in the last. A quarterly branch the
+clone has that is newer than every listed one -- one cut since the
+list was last edited -- is read too, after the listed branches and
+newest first, with a warning naming it; a list with no quarterly
+branch gets none. What such a branch lacks prints \`absent\`, even
+its default PHP package. A missing origin/trunk, a
 quarterly branch older than one the clone has, or a branch without
 its default PHP package, is an error: the clone is not what it
 should be.
@@ -228,14 +233,46 @@ then
     warn "${PKGSRC} not fetched in the last 24 hours; rows may be stale"
 fi
 
-# The newest quarterly branch the clone has; a tracked quarterly branch
-# missing from the clone is only legitimate if it is newer than this.
-newest="$(pkgsrc_git for-each-ref --format='%(refname:short)' \
+# Every quarterly branch the clone has, oldest first: the names sort
+# in date order. lstrip, not short: a local branch of the same name
+# turns the short name into remotes/origin/..., which is no match,
+# and the branch would go unread in silence instead of failing as
+# an ambiguous name does.
+quarterlies="$(pkgsrc_git for-each-ref --format='%(refname:lstrip=2)' \
     'refs/remotes/origin/pkgsrc-*' |
+    grep -x 'origin/pkgsrc-[0-9][0-9][0-9][0-9]Q[1-4]' |
+    sort)" ||
+true
+
+# The newest of them; a tracked quarterly branch missing from the
+# clone is only legitimate if it is newer than this.
+newest="$(printf '%s\n' "${quarterlies}" | sed -n '$p')"
+
+# A quarterly branch cut since the list was last edited is read too,
+# after the listed ones and newest first: NetBSD cuts one every three
+# months, and a list nobody has edited would otherwise go on
+# reporting the superseded branch as the current one. A list that
+# names no quarterly branch asks for none.
+newest_listed="$(printf '%s\n' ${BRANCHES} |
     grep -x 'origin/pkgsrc-[0-9][0-9][0-9][0-9]Q[1-4]' |
     sort |
     sed -n '$p')" ||
 true
+unlisted=''
+if [ -n "${newest_listed}" ]
+then
+    for branch in ${quarterlies}
+    do
+	if [ "${branch}" != "${newest_listed}" ] &&
+	    [ "$(printf '%s\n%s\n' "${newest_listed}" "${branch}" |
+		sort | sed -n '$p')" = "${branch}" ]
+	then
+	    warn "${branch} is newer than every listed quarterly branch;" \
+		'reading it too'
+	    unlisted="${branch} ${unlisted}"
+	fi
+    done
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp}"' EXIT INT TERM HUP
@@ -271,9 +308,31 @@ do
     fi
 done
 
-for branch in ${BRANCHES}
+for branch in ${BRANCHES} ${unlisted}
 do
     if ! have_branch "${branch}"
+    then
+	for b in ${PHP_BRANCHES}
+	do
+	    absent_row "${branch}" "lang/php${b}"
+	done
+	continue
+    fi
+
+    # A branch nobody listed must not fail the listed ones: what it
+    # lacks is reported as absent, where a listed branch is an error.
+    case " ${unlisted} " in
+    *" ${branch} "*)
+	lenient=yes
+	;;
+    *)
+	lenient=no
+	;;
+    esac
+
+    if [ "${lenient}" = yes ] &&
+	! pkgsrc_git cat-file -e \
+	    "${branch}:lang/php/phpversion.mk" 2> /dev/null
     then
 	for b in ${PHP_BRANCHES}
 	do
@@ -311,7 +370,7 @@ do
 	die "Cannot list ${pkg} on ${branch}"
 	if [ -z "${listed}" ]
 	then
-	    if [ "${b}" = "${default}" ]
+	    if [ "${b}" = "${default}" ] && [ "${lenient}" = no ]
 	    then
 		die "No ${pkg}, the default PHP, on ${branch}"
 	    fi
