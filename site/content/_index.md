@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-27
+lastmod: 2026-12-28
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -155,7 +155,7 @@ selects.
 | PHP | 8.4 | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.3 | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | PHP | 8.2 | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
-| Debian | sid (unstable) — `php8.6` (default) | `8.6.1-1` | `8.6.1-1` | 2026-12-17 | :white_check_mark: Fixed |
+| Debian | sid (unstable) — `php8.6` (default) | `8.6.1-2` | `8.6.1-1` | 2026-12-17 | :white_check_mark: Fixed |
 | Debian | sid (unstable) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.6` (default) | `8.6.0-6` | — | — | :x: Vulnerable |
 | Debian | forky (testing) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
