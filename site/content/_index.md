@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-28
+lastmod: 2026-12-31
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -20,7 +20,7 @@ cover:
 | Types | Memory corruption in the Apache module and the JIT, SQL injection, shell command injection, disk exhaustion, denial of service, information leaks, cross-site scripting |
 | Affected | Every PHP release before the five above; PHP 8.1 and older are end of life and get no fix from PHP |
 | Who is exposed | Depends on the bug: most need a particular server setup, setting, or coding pattern — see [What each bug needs](#what-each-bug-needs) |
-| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-151113 at 7.44% (95th percentile, scored 2026-12-25) |
+| KEV / EPSS | Not listed in KEV; highest EPSS is CVE-2026-151113 at 7.44% (95th percentile, scored 2026-12-30) |
 | Public exploit | None named by PHP. Its advisories say command execution was demonstrated in testing for CVE-2026-151113 (with known memory addresses) and CVE-2026-150630 (in a controlled application) |
 {.summary}
 
@@ -161,10 +161,10 @@ selects.
 | Debian | forky (testing) — `php8.4` | `8.4.28-3` | — | — | :x: Vulnerable |
 | Debian | 13 (trixie) — `php8.4` (default) | `8.4.29-1~deb13u1` | `8.4.29-1~deb13u1` | 2026-12-17 | :white_check_mark: Fixed — DSA-6720-1 |
 | Debian | 12 (bookworm) — `php8.2` (default) | `8.2.37-1~deb12u1` | `8.2.37-1~deb12u1` | 2026-12-17 | :white_check_mark: Fixed — DLA-4993-1 |
-| FreeBSD ports | `main` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
-| FreeBSD ports | `main` — `php86` | `8.6.1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
-| FreeBSD ports | `main` — `php84` | `8.4.29` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
-| FreeBSD ports | `main` — `php83` | `8.3.38` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php85` (default) | `8.5.14_1` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php86` | `8.6.1_1` | `8.6.1` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php84` | `8.4.29_1` | `8.4.29` | 2026-12-17 | :white_check_mark: Fixed |
+| FreeBSD ports | `main` — `php83` | `8.3.38_1` | `8.3.38` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `main` — `php82` | `8.2.37` | `8.2.37` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `2026Q4` — `php85` (default) | `8.5.14` | `8.5.14` | 2026-12-17 | :white_check_mark: Fixed |
 | FreeBSD ports | `2026Q4` — `php86` | `8.6.0.r3_1` | — | — | :x: Vulnerable — needs 8.6.1 |
@@ -254,8 +254,8 @@ supported branch.
 
 Debian packages each PHP branch as its own source package:
 
-- **sid** — `php8.6` (default) and `php8.4`
-- **forky** — `php8.6` (default); `php8.4` has left testing
+- **sid** — `php8.6` (default)
+- **forky** — `php8.6` (default)
 - **trixie** — `php8.4`
 - **bookworm** — `php8.2`, with updates from the LTS team
 
@@ -266,15 +266,13 @@ Debian's stable suites normally receive new PHP point releases as
 security updates, published in the suite's `-security` archive. A host
 without that archive in its APT sources will not get them.
 
-sid's `php8.6` closed all 15 issues in its latest upload, so a sid host
-with that package installed is covered. sid's `php8.4` and forky's
-`php8.6` are still on pre-fix versions, with no upload yet; forky gets
-the fix once `php8.6` migrates from sid.
+sid's `php8.6` closes all 15 issues, so a sid host with that package
+installed is covered. forky's `php8.6` is still a pre-fix version; forky
+gets the fix once `php8.6` migrates from sid.
 
-Debian dropped `php8.4` from forky entirely, leaving `php8.6` as
-forky's only PHP source there. A forky host still running `php8.4`
-needs to move to `php8.6` — no further fix is coming for `php8.4` on
-forky.
+Debian has removed `php8.4` from both sid and forky. No fix is coming
+for it there: a host on either suite that still runs `php8.4` needs to
+move to `php8.6`.
 
 trixie's `php8.4` closed all 15 issues in its latest security-archive
 upload, so a trixie host with that archive enabled is covered.
@@ -284,12 +282,16 @@ upload too, so a bookworm host with that archive enabled is covered.
 
 ### FreeBSD ports
 
-The ports tree has every supported branch, as `lang/php82` through
-`lang/php86`. Packages come from two branches of the tree:
+FreeBSD packages PHP as `lang/php8X` ports, and packages come from two
+branches of the ports tree:
 
 - **`2026Q4`** — the `quarterly` packages, which a FreeBSD release uses
-  unless configured otherwise
-- **`main`** — the `latest` packages
+  unless configured otherwise; `lang/php82` through `lang/php86`
+- **`main`** — the `latest` packages; `lang/php83` through `lang/php86`
+
+`main` has removed PHP 8.2 as it reaches end of life. A host on the
+`latest` packages that still runs `php82` should move to `php83` or
+newer, as that branch gets no further updates there.
 
 `2026Q4` was branched with a release candidate of PHP 8.6, not a
 finished release. Use `latest` for PHP 8.6.
@@ -559,12 +561,14 @@ fact, so that any row can be audited. Most readers never need it.
     `debian-security` archive on snapshot.debian.org.
   - bookworm's `php8.2` *Fixed since* is `first_seen` for the
     `debian-security` archive on snapshot.debian.org.
-  - the security tracker's source-package page for `php8.4` no longer
-    lists forky, leaving `php8.6` as forky's only source and default.
+  - `php8.4` left testing on 2026-12-23 and was removed from unstable on
+    2026-12-30, per its package news on tracker.debian.org.
 - **FreeBSD ports** (via `scripts/freebsd-ports-versions`, reading the
   ports tree):
   - Versions are the ones `pkg` prints, with `PORTREVISION` as `_N`.
   - The default branch is `PHP_DEFAULT` in `Mk/bsd.default-versions.mk`.
+  - `lang/php82` was removed from `main` in `67f1d1c75107` ("Sunset"),
+    dated 2026-12-31.
   - *Fixed since* on `main` is each branch's version-bump commit date;
     on `2026Q4` it is the MFH (merge from head) commit's own date.
   - The VuXML entry for all 15 (`vid 94a94cc4-fad1-11f1-abde-8447094a420f`)
