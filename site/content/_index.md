@@ -3,7 +3,7 @@ title: "PHP 2026-12-17 security releases — 15 CVEs across 8.2–8.6"
 description: "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, and 8.2.37 fix 15 vulnerabilities, five of them critical — upstream, Debian, FreeBSD, NixOS, OpenBSD, and pkgsrc patch status tracker"
 layout: "single"
 date: 2026-12-17
-lastmod: 2026-12-31
+lastmod: 2027-01-01
 cover:
   image: "php-20261217-tracker.png"
   alt: "PHP 2026-12-17 security releases — patch status tracker"
@@ -237,15 +237,14 @@ selects.
 
 ### PHP
 
-PHP maintains five branches. 8.4, 8.5, and 8.6 are in active support and
-get ordinary bug fixes as well; 8.2 and 8.3 get security fixes only. 8.4
-joins them when its active support ends on 31 December 2026.
+PHP maintains four branches. 8.5 and 8.6 are in active support and get
+ordinary bug fixes as well; 8.3 and 8.4 get security fixes only.
 
-PHP 8.2 reaches end of life on 31 December 2026, two weeks after this
-release. Plan the move to a newer branch now: later vulnerabilities will
-not be fixed in it by PHP.
+PHP 8.2 reached end of life on 31 December 2026. 8.2.37 fixes these 15
+issues, but PHP will not fix later vulnerabilities in 8.2, so move to a
+newer branch.
 
-PHP 8.1 and every older branch are already past end of life. Most of
+PHP 8.1 and every older branch are also past end of life. Most of
 these bugs are many years old, so those branches are vulnerable too. A
 host still on one needs a vendor that backports the fixes, or a
 supported branch.
@@ -289,7 +288,7 @@ branches of the ports tree:
   unless configured otherwise; `lang/php82` through `lang/php86`
 - **`main`** — the `latest` packages; `lang/php83` through `lang/php86`
 
-`main` has removed PHP 8.2 as it reaches end of life. A host on the
+`main` has removed PHP 8.2, which is end of life. A host on the
 `latest` packages that still runs `php82` should move to `php83` or
 newer, as that branch gets no further updates there.
 
@@ -311,8 +310,8 @@ nixpkgs builds each branch as an attribute: `php83` through `php86` on
 unstable and 26.11, and `php82` through `php85` on 26.05. The unversioned
 `php` is `php85` on unstable and 26.11, and `php84` on 26.05.
 
-PHP 8.2 was removed from unstable and 26.11. A host that still needs it
-has only 26.05, and only until PHP 8.2 reaches end of life.
+PHP 8.2 was removed from unstable and 26.11; 26.05 still has it. PHP no
+longer supports 8.2, so move to `php83` or newer.
 
 The two common ways to serve PHP differ in exposure:
 
