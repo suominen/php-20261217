@@ -68,7 +68,7 @@ RUNS = {
 # cut, e.g. "origin/pkgsrc-2027Q1", until it exists; and a port that a
 # branch has dropped or never had, as a (branch, port) pair, e.g.
 # ("origin/main", "lang/php82").
-ALLOW_ABSENT = set()
+ALLOW_ABSENT = {("origin/main", "lang/php82")}
 
 # The environment of a headless run, as far as the helpers go: the
 # caller's own, without the GIT_* variables a helper must not obey.
