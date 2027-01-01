@@ -1340,7 +1340,11 @@ named `*.md` (Hugo runs a `_content.gotmpl` there as a template), a
 `CLAUDE.md` or `CLAUDE.local.md`, anything dot-named (`.claude/`, `.gitattributes`),
 and anything that is not a plain file (a symlink, a nested
 repository).  The commit stage holds what the agent left to the same
-rules before it commits, and refuses the commit otherwise.  Before any
+rules before it commits, and refuses the commit otherwise.  A `.git`
+anywhere under `site/content/` is refused before the commit stage
+runs any git command, and removed by the next run's prepare stage:
+git would run what such a repository's configuration names, so the
+wrapper's git never looks inside one.  Before any
 of that the wrapper checks the two pointers
 every git command there runs through: the
 worktree's `.git` file must name its entry under

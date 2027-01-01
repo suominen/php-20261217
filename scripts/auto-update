@@ -290,14 +290,27 @@ check_pointers
 #
 # gc stays in the foreground: a stage is a unit of its own, and
 # systemd kills what is left of it when the stage's script exits.
+#
+# A repository the agent made under site/content has a configuration
+# of its own, and with it commands of the agent's choosing, like the
+# pointers above. Git runs them when it looks inside one that is in
+# the index as a gitlink, which status and diff do to see whether it
+# changed, and add does too. So status and diff are told not to
+# look: here for every call, and again where a call can meet one
+# (--ignore-submodules=all). add has no such option, and a .git in
+# a directory of tracked pages is in no index and no status, so both
+# stages also look for the metadata itself (content_repos below).
+# The worktree's own core.fsmonitor is off as well.
 wgit()
 {
   if [ -n "${ENTRY}" ]
   then
     GIT_DIR="${ENTRY}" GIT_WORK_TREE="${WORKTREE}" \
-      git -c gc.autoDetach=false -c maintenance.autoDetach=false "${@}"
+      git -c gc.autoDetach=false -c maintenance.autoDetach=false \
+          -c diff.ignoreSubmodules=all -c core.fsmonitor=false "${@}"
   else
-    git -c gc.autoDetach=false -c maintenance.autoDetach=false "${@}"
+    git -c gc.autoDetach=false -c maintenance.autoDetach=false \
+        -c diff.ignoreSubmodules=all -c core.fsmonitor=false "${@}"
   fi
 }
 
@@ -325,6 +338,16 @@ content_special()
   wgit ls-files -s -- site/content | awk '$1 != "100644"'
 }
 
+# Repository metadata under site/content: a .git of any kind, at any
+# depth. Looked for without git, which is what must not meet it.
+content_repos()
+{
+  if [ -d site/content ]
+  then
+    find site/content -name .git -prune -print
+  fi
+}
+
 # List one class of offending files under its heading, if there are any.
 offending()
 {
@@ -348,7 +371,7 @@ stage_prepare()
   # tracker's unit names in Wants= and After=, so they have finished by
   # the time this runs. A run started by hand, outside the unit, reads
   # the clones as they are.
-  local dirt changed nested other special flagged stray
+  local dirt repos changed nested other special flagged stray
 
   # The last run's scratch, its commit message included.
   rm -rf "${WORKTREE}/.scratch"
@@ -364,19 +387,35 @@ stage_prepare()
   # where the agent's stage can write, the ignored ones too (a name
   # like `x~` there is what the commit stage refused). Ignored files
   # elsewhere are left for the check below to refuse.
-  dirt="$(wgit status --porcelain
-          wgit status --porcelain --ignored -- site/content | grep '^!!' ||
-          :)"
+  #
+  # A refused commit can also have left a repository of the agent's
+  # making under site/content, in the index as a gitlink or not. No
+  # command here looks inside it (wgit above says why). Its .git is
+  # removed, whatever is refused further down: the next git command
+  # run there by hand would run what its configuration names. git
+  # clean then takes the rest as the plain directory it has become,
+  # and is forced twice in case it has not.
+  dirt="$(wgit status --porcelain --ignore-submodules=all
+          wgit status --porcelain --ignore-submodules=all --ignored \
+            -- site/content | grep '^!!' || :)"
   if [ -n "${dirt}" ]
   then
     echo "${PROG}: discarding what the last run left uncommitted in" \
          "${WORKTREE}:" 1>&2
     printf '%s\n' "${dirt}" | sed 's/^/  /' 1>&2
-    wgit diff --stat HEAD 1>&2 || :
+    wgit diff --stat --ignore-submodules=all HEAD 1>&2 || :
     wgit reset --quiet --hard HEAD
   fi
+  repos="$(content_repos)"
+  if [ -n "${repos}" ]
+  then
+    echo "${PROG}: removing the repository metadata the last run left" \
+         "in ${WORKTREE}:" 1>&2
+    printf '%s\n' "${repos}" | sed 's/^/  /' 1>&2
+    find site/content -name .git -prune -exec rm -rf {} +
+  fi
   wgit clean -fd
-  wgit clean -fdx -- site/content
+  wgit clean -ffdx -- site/content
 
   wgit switch --quiet auto-update
   wgit merge --quiet --no-edit origin/main
@@ -422,12 +461,24 @@ stage_prepare()
   # build, and a __pycache__ would feed the tests planted bytecode.
   # None belongs in this worktree. (The agent's stage cannot write
   # there; a session someone runs in the worktree by hand can.)
-  changed="$(wgit diff --name-only origin/main -- . ':(exclude)site/content')"
+  #
+  # wgit has diff pass over gitlinks altogether. This comparison must
+  # see one that the branch added or moved, and `dirty` has it compare
+  # the entry without looking inside the repository. A gitlink with
+  # no repository in its directory differs in the index alone, so the
+  # index is compared as well.
+  changed="$({
+               wgit diff --name-only --ignore-submodules=dirty \
+                 origin/main -- . ':(exclude)site/content'
+               wgit diff --cached --name-only --ignore-submodules=dirty \
+                 origin/main -- . ':(exclude)site/content'
+             } | sort -u)"
   nested="$(content_nested)"
   other="$(content_other)"
   special="$(content_special)"
   flagged="$(wgit ls-files -v | awk '$1 != "H"')"
-  stray="$(wgit status --porcelain --ignored --untracked-files=all)"
+  stray="$(wgit status --porcelain --ignore-submodules=all --ignored \
+             --untracked-files=all)"
 
   if [ -n "${changed}${nested}${other}${special}${flagged}${stray}" ]
   then
@@ -810,7 +861,7 @@ EOF
 
 stage_commit()
 {
-  local nested other special ignored msg rc
+  local repos nested other special ignored msg rc
 
   # What the agent's stage could write is site/content and its scratch
   # directory. Everything under site/content goes into the index, and
@@ -820,13 +871,32 @@ stage_commit()
   # result), which no check on the index would then see, so those are
   # looked for in the directory. A refusal leaves the changes
   # uncommitted, and the next run discards them.
+  #
+  # A .git there is refused before any git command is run: git add
+  # looks inside a repository the index holds as a gitlink, and one
+  # made in a directory of tracked pages would be passed over by
+  # everything below. The index is then checked before the status
+  # is run.
+  repos="$(content_repos)"
+  if [ -n "${repos}" ]
+  then
+    echo "${PROG}: the run left a repository under site/content;" \
+         'nothing is committed' 1>&2
+    offending 'Repository metadata under site/content' "${repos}"
+    exit 1
+  fi
+
   wgit add -A -- site/content
 
   nested="$(content_nested)"
   other="$(content_other)"
   special="$(content_special)"
-  ignored="$(wgit status --porcelain --ignored -- site/content |
-             grep '^!!' || :)"
+  ignored=
+  if [ -z "${nested}${other}${special}" ]
+  then
+    ignored="$(wgit status --porcelain --ignore-submodules=all --ignored \
+                 -- site/content | grep '^!!' || :)"
+  fi
   if [ -n "${nested}${other}${special}${ignored}" ]
   then
     echo "${PROG}: the run left files under site/content that no" \
@@ -876,7 +946,8 @@ stage_commit()
   # fails the unit, so the run shows up in `systemctl --user --failed`
   # and the journal names each offence; the commit stays on
   # auto-update for review, since merging to main is manual anyway.
-  if ! wgit diff --quiet origin/main -- site/content/_index.md
+  if ! wgit diff --quiet --ignore-submodules=all origin/main -- \
+       site/content/_index.md
   then
     rc=0
     "${CODE}/scripts/check-shape" "${WORKTREE}/site/content/_index.md" ||
